@@ -16,16 +16,16 @@ export const CustomerScreen = () => {
   const [customerName, setCustomerName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [interest, setInterest] = useState('Sri Residency (Kokapet)');
+  const [interest, setInterest] = useState("SVC's Royal Residency (1641 Sft)");
   const [message, setMessage] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
   const interestOptions = [
-    'Sri Residency (Kokapet)',
-    'Skyline Heights (Gachibowli)',
-    'Sri Classic Villas (Mokila)',
+    "SVC's Royal Residency (1641 Sft)",
+    "SVC's Royal Residency (1632 Sft)",
+    "SVC's Royal Residency (1164 Sft)",
     '40/60 Land Partnership',
-    'Luxury Villa Turnkey',
+    'Site Visit Booking',
     'General Inquiry',
   ];
 

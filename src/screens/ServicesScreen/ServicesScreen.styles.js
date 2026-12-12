@@ -8,7 +8,7 @@ export const styles = StyleSheet.create({
   },
   content: {
     padding: 16,
-    paddingTop: 45,
+    paddingTop: 14,
     paddingBottom: 40,
   },
   header: {

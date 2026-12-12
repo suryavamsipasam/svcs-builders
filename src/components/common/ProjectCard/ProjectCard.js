@@ -6,6 +6,7 @@ import { SpecChip } from '../SpecChip/SpecChip';
 export const ProjectCard = ({
   project,
   onPress,
+  onPressCta,
   variant = 'standard', // 'standard' | 'featured'
   ctaText = 'View Details →',
 }) => {
@@ -47,7 +48,7 @@ export const ProjectCard = ({
 
         <View style={styles.secondaryBadge}>
           <Text style={styles.secondaryBadgeText}>
-            {isFeatured ? 'RERA APPROVED' : project.category}
+            {isFeatured ? (project.badgeText || 'FEATURED PROJECT') : project.category}
           </Text>
         </View>
       </View>
@@ -100,9 +101,20 @@ export const ProjectCard = ({
             </View>
           )}
 
-          <View style={styles.detailsBtn}>
+          <TouchableOpacity
+            style={styles.detailsBtn}
+            activeOpacity={0.85}
+            onPress={(e) => {
+              if (e && e.stopPropagation) e.stopPropagation();
+              if (onPressCta) {
+                onPressCta(project);
+              } else if (onPress) {
+                onPress(project);
+              }
+            }}
+          >
             <Text style={styles.detailsBtnText}>{ctaText}</Text>
-          </View>
+          </TouchableOpacity>
         </View>
       </View>
     </TouchableOpacity>

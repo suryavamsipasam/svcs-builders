@@ -6,7 +6,6 @@ import {
   useWindowDimensions,
   Platform,
 } from 'react-native';
-import { theme } from './theme/theme';
 import { WelcomeScreen } from './screens/WelcomeScreen/WelcomeScreen';
 import { HomeScreen } from './screens/HomeScreen/HomeScreen';
 import { ProjectsScreen } from './screens/ProjectsScreen/ProjectsScreen';
@@ -24,6 +23,7 @@ export default function App() {
   const [currentTab, setCurrentTab] = useState('home'); // 'home' | 'projects' | 'services' | 'customer'
   const [projectsFilterStatus, setProjectsFilterStatus] = useState('Ongoing');
   const [selectedProject, setSelectedProject] = useState(null);
+  const [selectedProjectTab, setSelectedProjectTab] = useState('overview');
 
   // Navigate to main tabs after clicking Explore on Welcome screen
   const handleExplore = () => {
@@ -38,7 +38,8 @@ export default function App() {
   };
 
   // Open modal for a specific project
-  const handleSelectProject = (project) => {
+  const handleSelectProject = (project, initialTab = 'overview') => {
+    setSelectedProjectTab(initialTab);
     setSelectedProject(project);
   };
 
@@ -77,39 +78,45 @@ export default function App() {
     }
   };
 
+  const isWelcome = currentScreen === 'welcome';
+
   return (
-    <SafeAreaView style={styles.outerContainer}>
+    <View style={[styles.outerContainer, isWelcome && styles.outerContainerWelcome]}>
       <StatusBar
-        barStyle={currentScreen === 'welcome' ? 'light-content' : 'dark-content'}
-        backgroundColor={currentScreen === 'welcome' ? theme.colors.primaryDark : '#FFFFFF'}
+        barStyle={isWelcome ? 'light-content' : 'dark-content'}
+        backgroundColor={isWelcome ? 'transparent' : '#FFFFFF'}
+        translucent={isWelcome}
       />
 
       {/* Main Responsive Mobile Viewport Frame */}
       <View style={[styles.deviceFrame, isDesktop && styles.deviceFrameDesktop]}>
-        {currentScreen === 'welcome' ? (
+        {isWelcome ? (
           <WelcomeScreen onExplore={handleExplore} />
         ) : (
-          <View style={styles.tabsContainer}>
-            {/* Active Screen Body */}
-            <View style={styles.screenBody}>{renderTabContent()}</View>
+          <SafeAreaView style={styles.safeAreaTabs}>
+            <View style={styles.tabsContainer}>
+              {/* Active Screen Body */}
+              <View style={styles.screenBody}>{renderTabContent()}</View>
 
-            {/* Bottom Navigation Bar */}
-            <BottomNavBar
-              currentTab={currentTab}
-              onSelectTab={(tab) => setCurrentTab(tab)}
-            />
-          </View>
+              {/* Bottom Navigation Bar */}
+              <BottomNavBar
+                currentTab={currentTab}
+                onSelectTab={(tab) => setCurrentTab(tab)}
+              />
+            </View>
+          </SafeAreaView>
         )}
 
         {/* Project Details Modal */}
         {selectedProject && (
           <ProjectDetailsModal
             project={selectedProject}
+            initialTab={selectedProjectTab}
             visible={!!selectedProject}
             onClose={() => setSelectedProject(null)}
           />
         )}
       </View>
-    </SafeAreaView>
+    </View>
   );
 }

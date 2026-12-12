@@ -8,7 +8,7 @@ export const styles = StyleSheet.create({
   },
   content: {
     paddingHorizontal: 16,
-    paddingTop: 45,
+    paddingTop: 14,
     paddingBottom: 35,
   },
   topHeader: {
@@ -37,6 +37,7 @@ export const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
     shadowRadius: 3,
+    elevation: 2,
   },
   whatsappHeaderBtn: {
     backgroundColor: '#E7F7ED',

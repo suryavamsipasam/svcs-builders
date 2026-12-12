@@ -6,7 +6,7 @@ export const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderTopWidth: 1,
     borderTopColor: theme.colors.border,
-    paddingBottom: Platform.OS === 'ios' ? 24 : 10,
+    paddingBottom: Platform.OS === 'ios' ? 12 : 10,
     paddingTop: 8,
     paddingHorizontal: 12,
     shadowColor: theme.colors.primary,

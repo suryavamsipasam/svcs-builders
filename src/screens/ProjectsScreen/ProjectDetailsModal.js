@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -8,15 +8,60 @@ import {
   Modal,
   SafeAreaView,
   Share,
+  Platform,
 } from 'react-native';
 import { openWhatsApp, dialPhoneNumber, openProjectLocationMap } from '../../services/contactService';
+import { Tour360Viewer } from '../../components/Tour360Viewer/Tour360Viewer';
 import styles from './ProjectDetailsModal.styles';
 
-export const ProjectDetailsModal = ({ project, visible, onClose }) => {
-  const [activeTab, setActiveTab] = useState('overview');
+export const ProjectDetailsModal = ({
+  project,
+  visible,
+  onClose,
+  initialTab = 'overview',
+}) => {
+  const [activeTab, setActiveTab] = useState(initialTab);
   const [selectedPlanIdx, setSelectedPlanIdx] = useState(0);
+  const [selectedPageIdx, setSelectedPageIdx] = useState(0);
+  const [zoomImage, setZoomImage] = useState(null);
 
-  if (!project) return null;
+  useEffect(() => {
+    setActiveTab(initialTab || 'overview');
+    setSelectedPlanIdx(0);
+    setSelectedPageIdx(0);
+    setZoomImage(null);
+  }, [project?.id, initialTab, visible]);
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !visible) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        if (zoomImage) {
+          setZoomImage(null);
+        } else if (onClose) {
+          onClose();
+        }
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [visible, zoomImage, onClose]);
+
+  if (!project || !visible) return null;
+
+  const brochurePages =
+    project.brochurePages && project.brochurePages.length > 0
+      ? project.brochurePages
+      : (project.images || [project.heroImage]).map((img, i) => ({
+          key: `img-${i}`,
+          title: i === 0 ? 'Project View' : `Brochure Page ${i + 1}`,
+          subtitle: project.title,
+          image: img,
+        }));
+
+  const activeBrochurePage = brochurePages[selectedPageIdx] || brochurePages[0];
+  const floorPlanSheet =
+    brochurePages.find((p) => p.key === 'floor-plan') || brochurePages[0];
 
   const handleShare = async () => {
     try {
@@ -36,8 +81,7 @@ export const ProjectDetailsModal = ({ project, visible, onClose }) => {
 
   const currentPlan = project.floorPlans && project.floorPlans[selectedPlanIdx];
 
-  return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+  const modalBody = (
       <SafeAreaView style={styles.safeArea}>
         {/* Sticky Header with Back & Share */}
         <View style={styles.modalHeader}>
@@ -54,17 +98,32 @@ export const ProjectDetailsModal = ({ project, visible, onClose }) => {
 
         <ScrollView style={styles.container} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           {/* Main Hero Gallery */}
-          <View style={styles.heroWrapper}>
-            <Image source={{ uri: project.heroImage }} style={styles.heroImage} />
+          <TouchableOpacity
+            style={styles.heroWrapper}
+            activeOpacity={0.94}
+            onPress={() =>
+              setZoomImage({
+                uri: activeBrochurePage?.image || project.heroImage,
+                title: activeBrochurePage?.title || project.title,
+              })
+            }
+          >
+            <Image
+              source={{ uri: activeBrochurePage?.image || project.heroImage }}
+              style={styles.heroImage}
+              resizeMode={activeBrochurePage?.key === 'exterior' ? 'cover' : 'contain'}
+            />
             <View style={styles.heroStatusBadge}>
               <Text style={styles.heroStatusText}>
                 {project.status.toUpperCase()} • {project.category}
               </Text>
             </View>
             <View style={styles.heroReraBadge}>
-              <Text style={styles.heroReraText}>RERA: {project.reraId}</Text>
+              <Text style={styles.heroReraText}>
+                {project.badgeText || (project.reraId ? `RERA: ${project.reraId}` : project.city)} • Tap to Zoom
+              </Text>
             </View>
-          </View>
+          </TouchableOpacity>
 
           {/* Title & Key Highlights Card */}
           <View style={styles.mainInfoCard}>
@@ -88,16 +147,72 @@ export const ProjectDetailsModal = ({ project, visible, onClose }) => {
                 <Text style={styles.priceValue}>{project.priceFull}</Text>
               </View>
               <View style={styles.possessionBadge}>
-                <Text style={styles.possessionLabel}>Target Handover</Text>
-                <Text style={styles.possessionValue}>{project.possession}</Text>
+                <Text style={styles.possessionLabel}>Structure</Text>
+                <Text style={styles.possessionValue}>{project.totalFloors || project.possession}</Text>
               </View>
             </View>
+            {project.priceNote ? (
+              <Text style={styles.priceNoteText}>{project.priceNote}</Text>
+            ) : null}
+
+            <TouchableOpacity
+              style={styles.tourLaunchBtn}
+              onPress={() => setActiveTab('tour360')}
+              activeOpacity={0.88}
+            >
+              <View style={{ flex: 1, marginRight: 8 }}>
+                <Text style={styles.tourLaunchTitle}>🎥 360° 3D & Guided Video Tour</Text>
+                <Text style={styles.tourLaunchSub}>
+                  Explore 2 BHK (1164 Sft) & 3 BHK (1632 / 1641 Sft) in 360° with measurements
+                </Text>
+              </View>
+              <Text style={styles.tourLaunchArrow}>Open 360° →</Text>
+            </TouchableOpacity>
           </View>
+
+          {/* Brochure Pages Selector Strip */}
+          {brochurePages.length > 1 && (
+            <View style={styles.gallerySection}>
+              <Text style={styles.galleryTitle}>
+                Official Brochure Sheets ({brochurePages.length}) — Tap to View
+              </Text>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                style={styles.galleryStrip}
+              >
+                {brochurePages.map((page, idx) => {
+                  const isActive = selectedPageIdx === idx;
+                  return (
+                    <TouchableOpacity
+                      key={page.key || idx}
+                      style={[
+                        styles.galleryThumbCard,
+                        isActive && styles.galleryThumbCardActive,
+                      ]}
+                      onPress={() => setSelectedPageIdx(idx)}
+                      activeOpacity={0.85}
+                    >
+                      <Image
+                        source={{ uri: page.image }}
+                        style={styles.galleryThumbImg}
+                        resizeMode="cover"
+                      />
+                      <Text style={styles.galleryThumbLabel} numberOfLines={1}>
+                        {page.title}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
+            </View>
+          )}
 
           {/* Sub Navigation Tabs */}
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.subTabsContainer}>
             {[
               { key: 'overview', label: 'Overview' },
+              { key: 'tour360', label: '360° Tour' },
               { key: 'floorPlans', label: 'Floor Plans' },
               { key: 'drawings', label: 'Drawings & Approvals' },
               { key: 'amenities', label: 'Amenities' },
@@ -153,37 +268,75 @@ export const ProjectDetailsModal = ({ project, visible, onClose }) => {
             </View>
           )}
 
+          {/* Tab 1b: 360° 3D & Guided Video Tour */}
+          {activeTab === 'tour360' && (
+            <View style={styles.tabContentCard}>
+              <Text style={styles.cardSectionHeading}>360° Virtual Walkthrough & Video Tour</Text>
+              <Text style={styles.paragraphText}>
+                Spin the proportional 3D apartment model 360° with exact brochure measurements, or play the guided architectural tour.
+              </Text>
+              <Tour360Viewer initialUnitId={currentPlan?.id || 'royal-1164-sft'} />
+            </View>
+          )}
+
           {/* Tab 2: Floor Plans */}
           {activeTab === 'floorPlans' && (
             <View style={styles.tabContentCard}>
-              <Text style={styles.cardSectionHeading}>Vastu Compliant Floor Plans</Text>
+              <Text style={styles.cardSectionHeading}>Typical Floor Plan & Unit Layouts</Text>
               <Text style={styles.paragraphText}>
-                Architectural layouts designed with zero dead space and natural cross-ventilation.
+                Tap the brochure floor plan below to zoom in and view full measurements, or select a unit type for room-by-room dimensions.
               </Text>
+
+              {floorPlanSheet?.image && (
+                <TouchableOpacity
+                  style={styles.sheetPreviewBox}
+                  activeOpacity={0.9}
+                  onPress={() =>
+                    setZoomImage({
+                      uri: floorPlanSheet.image,
+                      title: floorPlanSheet.title || 'Typical Floor Plan',
+                    })
+                  }
+                >
+                  <Image
+                    source={{ uri: floorPlanSheet.image }}
+                    style={styles.sheetPreviewImage}
+                    resizeMode="contain"
+                  />
+                  <View style={styles.sheetPreviewCaptionRow}>
+                    <Text style={styles.sheetPreviewCaption} numberOfLines={1}>
+                      {floorPlanSheet.subtitle || 'Typical Floor Plan'}
+                    </Text>
+                    <Text style={styles.sheetZoomHint}>Full View ↗</Text>
+                  </View>
+                </TouchableOpacity>
+              )}
 
               {project.floorPlans && project.floorPlans.length > 0 ? (
                 <>
-                  <View style={styles.planChipsRow}>
-                    {project.floorPlans.map((plan, idx) => (
-                      <TouchableOpacity
-                        key={plan.id}
-                        style={[
-                          styles.planSelectorChip,
-                          selectedPlanIdx === idx && styles.planSelectorChipActive,
-                        ]}
-                        onPress={() => setSelectedPlanIdx(idx)}
-                      >
-                        <Text
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                    <View style={styles.planChipsRow}>
+                      {project.floorPlans.map((plan, idx) => (
+                        <TouchableOpacity
+                          key={plan.id}
                           style={[
-                            styles.planSelectorText,
-                            selectedPlanIdx === idx && styles.planSelectorTextActive,
+                            styles.planSelectorChip,
+                            selectedPlanIdx === idx && styles.planSelectorChipActive,
                           ]}
+                          onPress={() => setSelectedPlanIdx(idx)}
                         >
-                          {plan.bhk}
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
+                          <Text
+                            style={[
+                              styles.planSelectorText,
+                              selectedPlanIdx === idx && styles.planSelectorTextActive,
+                            ]}
+                          >
+                            {plan.bhk}
+                          </Text>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                  </ScrollView>
 
                   {currentPlan && (
                     <View style={styles.activePlanBox}>
@@ -196,16 +349,16 @@ export const ProjectDetailsModal = ({ project, visible, onClose }) => {
                         <View style={styles.diagramGrid}>
                           <View style={styles.diagramRoomBig}>
                             <Text style={styles.roomText}>Living & Dining</Text>
-                            <Text style={styles.roomDimText}>{currentPlan.dimensions?.livingRoom || "22' x 13'"}</Text>
+                            <Text style={styles.roomDimText}>{currentPlan.dimensions?.livingRoom || "20'0\" x 13'6\""}</Text>
                           </View>
                           <View style={styles.diagramRoomSide}>
                             <View style={styles.roomSmall}>
                               <Text style={styles.roomText}>Kitchen</Text>
-                              <Text style={styles.roomDimText}>{currentPlan.dimensions?.kitchen || "10' x 8'"}</Text>
+                              <Text style={styles.roomDimText}>{currentPlan.dimensions?.kitchen || "13'8\" x 13'6\""}</Text>
                             </View>
                             <View style={styles.roomSmall}>
                               <Text style={styles.roomText}>Balcony</Text>
-                              <Text style={styles.roomDimText}>{currentPlan.dimensions?.balcony || "10' x 4'"}</Text>
+                              <Text style={styles.roomDimText}>{currentPlan.dimensions?.balcony || "14'0\" x 4'8\""}</Text>
                             </View>
                           </View>
                         </View>
@@ -219,17 +372,39 @@ export const ProjectDetailsModal = ({ project, visible, onClose }) => {
                             <Text style={styles.roomDimText}>{currentPlan.dimensions?.bedroom2 || "12' x 11'"}</Text>
                           </View>
                         </View>
+                        {(currentPlan.dimensions?.bedroom3 || currentPlan.dimensions?.toilets) && (
+                          <View style={[styles.diagramBedroomsRow, { marginTop: 8 }]}>
+                            {currentPlan.dimensions?.bedroom3 ? (
+                              <View style={styles.diagramBedSec}>
+                                <Text style={styles.roomText}>Bedroom 3</Text>
+                                <Text style={styles.roomDimText}>{currentPlan.dimensions.bedroom3}</Text>
+                              </View>
+                            ) : null}
+                            {currentPlan.dimensions?.toilets ? (
+                              <View style={styles.diagramBedSec}>
+                                <Text style={styles.roomText}>Toilets</Text>
+                                <Text style={styles.roomDimText}>{currentPlan.dimensions.toilets}</Text>
+                              </View>
+                            ) : null}
+                          </View>
+                        )}
                       </View>
 
                       <View style={styles.areaRow}>
                         <View style={styles.areaItem}>
                           <Text style={styles.areaNum}>{currentPlan.sqft} Sft</Text>
-                          <Text style={styles.areaLabel}>Super Built-up Area</Text>
+                          <Text style={styles.areaLabel}>Built-up Area</Text>
                         </View>
                         <View style={styles.areaDivider} />
                         <View style={styles.areaItem}>
-                          <Text style={styles.areaNum}>{currentPlan.carpetSqft} Sft</Text>
-                          <Text style={styles.areaLabel}>Usable Carpet Area</Text>
+                          <Text style={styles.areaNum}>
+                            {currentPlan.carpetSqft
+                              ? `${currentPlan.carpetSqft} Sft`
+                              : currentPlan.unitNumbers || currentPlan.bhk}
+                          </Text>
+                          <Text style={styles.areaLabel}>
+                            {currentPlan.carpetSqft ? 'Usable Carpet Area' : 'Typical Floor Units'}
+                          </Text>
                         </View>
                       </View>
                     </View>
@@ -237,7 +412,7 @@ export const ProjectDetailsModal = ({ project, visible, onClose }) => {
                 </>
               ) : (
                 <View style={styles.emptyTabBox}>
-                  <Text style={styles.emptyTabText}>Custom villa floor plans available upon request.</Text>
+                  <Text style={styles.emptyTabText}>Floor plans available upon request.</Text>
                 </View>
               )}
             </View>
@@ -265,11 +440,15 @@ export const ProjectDetailsModal = ({ project, visible, onClose }) => {
                       <TouchableOpacity
                         style={styles.docActionBtn}
                         onPress={() => {
-                          const msg = `Hello SVCS, please send me the drawing copy for: ${doc.title} (${project.title}).`;
-                          openWhatsApp(msg);
+                          if (doc.image) {
+                            setZoomImage({ uri: doc.image, title: doc.title });
+                          } else {
+                            const msg = `Hello SVCS, please send me the drawing copy for: ${doc.title} (${project.title}).`;
+                            openWhatsApp(msg);
+                          }
                         }}
                       >
-                        <Text style={styles.docActionText}>Request PDF</Text>
+                        <Text style={styles.docActionText}>{doc.image ? 'View Sheet' : 'Request PDF'}</Text>
                       </TouchableOpacity>
                     </View>
                   ))
@@ -472,7 +651,56 @@ export const ProjectDetailsModal = ({ project, visible, onClose }) => {
             <Text style={styles.actionVisitText}>Book Site Visit</Text>
           </TouchableOpacity>
         </View>
+
+        {/* Full-Screen Brochure Sheet Lightbox */}
+        {zoomImage ? (() => {
+          const lightboxInner = (
+            <SafeAreaView style={Platform.OS === 'web' ? { flex: 1 } : styles.lightboxOverlay}>
+              <View style={styles.lightboxHeader}>
+                <Text style={styles.lightboxTitle} numberOfLines={1}>
+                  {zoomImage?.title || project.title}
+                </Text>
+                <TouchableOpacity
+                  style={styles.lightboxCloseBtn}
+                  onPress={() => setZoomImage(null)}
+                  activeOpacity={0.8}
+                >
+                  <Text style={styles.lightboxCloseText}>✕ Close</Text>
+                </TouchableOpacity>
+              </View>
+              <View style={styles.lightboxImageWrap}>
+                <Image
+                  source={{ uri: zoomImage.uri }}
+                  style={styles.lightboxImage}
+                  resizeMode="contain"
+                />
+              </View>
+            </SafeAreaView>
+          );
+
+          return Platform.OS === 'web' ? (
+            <View style={styles.webLightboxOverlay}>{lightboxInner}</View>
+          ) : (
+            <Modal
+              visible={Boolean(zoomImage)}
+              transparent
+              animationType="fade"
+              onRequestClose={() => setZoomImage(null)}
+            >
+              {lightboxInner}
+            </Modal>
+          );
+        })() : null}
       </SafeAreaView>
+  );
+
+  if (Platform.OS === 'web') {
+    return <View style={styles.webModalOverlay}>{modalBody}</View>;
+  }
+
+  return (
+    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+      {modalBody}
     </Modal>
   );
 };

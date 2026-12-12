@@ -173,7 +173,7 @@ export const ServicesScreen = () => {
           />
           <TextInput
             style={styles.formInput}
-            placeholder="Land Location / Landmark (e.g. Kokapet, Mokila) *"
+            placeholder="Land Location / Landmark (e.g. Addanki, Nagulapadu Road) *"
             placeholderTextColor="#8E9A93"
             value={landLocation}
             onChangeText={setLandLocation}

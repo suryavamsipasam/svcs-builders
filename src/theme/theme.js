@@ -1,5 +1,6 @@
 // Sri Venkateswara Constructions - Design System & Theme Tokens
 // Visual Theme: Premium Ivory, Deep Green, Muted Gold & White
+import { Platform } from 'react-native';
 
 export const theme = {
   colors: {
@@ -46,8 +47,18 @@ export const theme = {
   },
 
   typography: {
-    fontSerif: "'Cinzel', Georgia, serif",
-    fontSans: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    fontSerif: Platform.select({
+      ios: 'Georgia',
+      android: 'serif',
+      web: "'Cinzel', Georgia, serif",
+      default: 'serif',
+    }),
+    fontSans: Platform.select({
+      ios: 'System',
+      android: 'sans-serif',
+      web: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+      default: 'sans-serif',
+    }),
     sizes: {
       hero: 28,
       title: 22,

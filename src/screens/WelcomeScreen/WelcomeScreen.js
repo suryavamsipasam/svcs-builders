@@ -17,7 +17,7 @@ export const WelcomeScreen = ({ onExplore }) => {
       <StatusBar barStyle="light-content" translucent />
       <ImageBackground
         source={{
-          uri: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1200&q=80',
+          uri: '/images/royal-residency/02-exterior-elevation.jpg',
         }}
         style={styles.heroBackground}
         imageStyle={styles.heroImageStyle}
@@ -39,10 +39,10 @@ export const WelcomeScreen = ({ onExplore }) => {
           {/* Middle Feature Highlights */}
           <View style={styles.middleBadgeContainer}>
             <View style={styles.tagBadge}>
-              <Text style={styles.tagBadgeText}>RERA APPROVED DEVELOPER</Text>
+              <Text style={styles.tagBadgeText}>BUILDERS & DEVELOPERS • ADDANKI</Text>
             </View>
             <Text style={styles.heroHeading}>
-              Building Trust.{'\n'}Creating Homes.
+              SVC's Royal Residency.{'\n'}Addanki.
             </Text>
             <Text style={styles.heroDescription}>
               Discover luxury residential apartments, bespoke gated community villas, and high-yield 40/60 landowner joint ventures.
@@ -80,7 +80,7 @@ export const WelcomeScreen = ({ onExplore }) => {
             </TouchableOpacity>
 
             <Text style={styles.licenseFooter}>
-              SRI VENKATESWARA CONSTRUCTIONS • HYDERABAD & AP
+              SRI VENKATESWARA CONSTRUCTIONS • ADDANKI, AP
             </Text>
           </View>
         </ScrollView>

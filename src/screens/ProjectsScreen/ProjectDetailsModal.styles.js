@@ -1,10 +1,11 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet, Platform, StatusBar } from 'react-native';
 import { theme } from '../../theme/theme';
 
 export const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: theme.colors.background,
+    paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 0) : 0,
   },
   modalHeader: {
     flexDirection: 'row',
@@ -771,6 +772,167 @@ export const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '800',
     color: theme.colors.primary,
+  },
+  priceNoteText: {
+    fontSize: 11,
+    color: theme.colors.textMuted,
+    marginTop: 8,
+    fontStyle: 'italic',
+  },
+  gallerySection: {
+    marginTop: 14,
+    paddingHorizontal: 16,
+  },
+  galleryTitle: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: theme.colors.primary,
+    marginBottom: 8,
+  },
+  galleryStrip: {
+    flexDirection: 'row',
+  },
+  galleryThumbCard: {
+    width: 130,
+    marginRight: 10,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    overflow: 'hidden',
+  },
+  galleryThumbCardActive: {
+    borderColor: theme.colors.primary,
+    borderWidth: 2,
+  },
+  galleryThumbImg: {
+    width: '100%',
+    height: 76,
+    backgroundColor: '#F3F1EC',
+  },
+  galleryThumbLabel: {
+    fontSize: 10.5,
+    fontWeight: '700',
+    color: theme.colors.primary,
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+  },
+  sheetPreviewBox: {
+    marginVertical: 10,
+    backgroundColor: '#F6F5F0',
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    overflow: 'hidden',
+  },
+  sheetPreviewImage: {
+    width: '100%',
+    height: 210,
+  },
+  sheetPreviewCaptionRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    backgroundColor: theme.colors.surface,
+    borderTopWidth: 1,
+    borderTopColor: theme.colors.border,
+  },
+  sheetPreviewCaption: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: theme.colors.primary,
+    flex: 1,
+  },
+  sheetZoomHint: {
+    fontSize: 10.5,
+    fontWeight: '800',
+    color: theme.colors.accent,
+  },
+  lightboxOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(10, 18, 14, 0.96)',
+  },
+  lightboxHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
+  lightboxTitle: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '800',
+    flex: 1,
+    marginRight: 12,
+  },
+  lightboxCloseBtn: {
+    backgroundColor: 'rgba(255,255,255,0.16)',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: theme.radius.full,
+  },
+  lightboxCloseText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  lightboxImageWrap: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 12,
+  },
+  lightboxImage: {
+    width: '100%',
+    height: '100%',
+  },
+  tourLaunchBtn: {
+    marginTop: 12,
+    backgroundColor: theme.colors.primary,
+    borderRadius: theme.radius.md,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderWidth: 1,
+    borderColor: theme.colors.accent,
+  },
+  tourLaunchTitle: {
+    color: '#FFFFFF',
+    fontSize: 12.5,
+    fontWeight: '800',
+  },
+  tourLaunchSub: {
+    color: '#E7C87D',
+    fontSize: 10.5,
+    marginTop: 2,
+  },
+  tourLaunchArrow: {
+    color: '#E7C87D',
+    fontSize: 13,
+    fontWeight: '900',
+  },
+  webModalOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 999,
+    backgroundColor: theme.colors.background,
+  },
+  webLightboxOverlay: {
+    position: 'fixed',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 9999,
+    backgroundColor: 'rgba(10, 18, 14, 0.96)',
   },
 });
 

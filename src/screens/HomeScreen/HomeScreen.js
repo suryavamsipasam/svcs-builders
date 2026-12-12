@@ -63,7 +63,7 @@ export const HomeScreen = ({
       <View style={styles.greetingSection}>
         <View style={styles.locationPill}>
           <Text style={styles.locationIcon}>📍</Text>
-          <Text style={styles.locationText}>Hyderabad • IT Corridor & Prime Hubs</Text>
+          <Text style={styles.locationText}>{SVCS_COMPANY_INFO.cityLabel || 'Addanki • Nagulapadu Road'}</Text>
         </View>
         <Text style={styles.mainGreeting}>Building Your Future, Together.</Text>
         <Text style={styles.subGreeting}>
@@ -83,7 +83,8 @@ export const HomeScreen = ({
           project={featuredProject}
           variant="featured"
           ctaText="Explore Floor Plans →"
-          onPress={() => onSelectProject(featuredProject)}
+          onPress={() => onSelectProject(featuredProject, 'overview')}
+          onPressCta={() => onSelectProject(featuredProject, 'floorPlans')}
         />
       </View>
 

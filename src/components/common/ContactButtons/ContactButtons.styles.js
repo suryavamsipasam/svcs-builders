@@ -20,6 +20,7 @@ export const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 5,
+    elevation: 3,
   },
   whatsappText: {
     color: '#FFFFFF',
@@ -35,6 +36,7 @@ export const styles = StyleSheet.create({
     paddingVertical: 13,
     borderRadius: theme.radius.md,
     gap: 6,
+    elevation: 2,
   },
   callText: {
     color: '#FFFFFF',

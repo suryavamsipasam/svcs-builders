@@ -1,16 +1,20 @@
-import { StyleSheet, Platform } from 'react-native';
+import { StyleSheet, Platform, StatusBar } from 'react-native';
 import { theme } from './theme/theme';
 
 export const styles = StyleSheet.create({
   outerContainer: {
     flex: 1,
-    backgroundColor: theme.colors.backgroundSubtle,
+    backgroundColor: theme.colors.background,
     alignItems: 'center',
     justifyContent: 'center',
     width: '100%',
     height: '100%',
   },
+  outerContainerWelcome: {
+    backgroundColor: theme.colors.primaryDark,
+  },
   deviceFrame: {
+    position: 'relative',
     width: '100%',
     height: '100%',
     backgroundColor: theme.colors.background,
@@ -27,6 +31,12 @@ export const styles = StyleSheet.create({
     shadowOpacity: 0.16,
     shadowRadius: 28,
     elevation: 12,
+  },
+  safeAreaTabs: {
+    flex: 1,
+    width: '100%',
+    backgroundColor: '#FFFFFF',
+    paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 0) : 0,
   },
   tabsContainer: {
     flex: 1,
