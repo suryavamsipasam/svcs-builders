@@ -17,7 +17,6 @@ export const StatusFilterCard = ({
       style={[
         styles.card,
         isActive && [styles.cardActive, { borderColor: color }],
-        !isActive && { borderTopColor: color, borderTopWidth: 3 },
       ]}
       onPress={onPress}
       activeOpacity={0.85}
@@ -25,13 +24,13 @@ export const StatusFilterCard = ({
       <View
         style={[
           styles.countCircle,
-          isActive ? { backgroundColor: color } : { backgroundColor: 'rgba(23, 61, 50, 0.08)' },
+          isActive ? { backgroundColor: 'transparent' } : null,
         ]}
       >
         <Text
           style={[
             styles.countText,
-            isActive ? { color: '#FFFFFF' } : { color: color },
+            { color },
           ]}
         >
           {count}

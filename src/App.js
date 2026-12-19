@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   View,
   SafeAreaView,
@@ -13,52 +13,79 @@ import { ProjectDetailsModal } from './screens/ProjectsScreen/ProjectDetailsModa
 import { ServicesScreen } from './screens/ServicesScreen/ServicesScreen';
 import { CustomerScreen } from './screens/CustomerScreen/CustomerScreen';
 import { BottomNavBar } from './components/BottomNavBar/BottomNavBar';
+import { PROJECTS_DATA } from './data/projectsData';
+import { useHashRoute, buildHash } from './navigation/routes';
+import { LanguageProvider } from './i18n/LanguageContext';
+import { initAnalytics, trackPageView } from './services/analytics';
 import styles from './App.styles';
 
 export default function App() {
+  return (
+    <LanguageProvider>
+      <AppShell />
+    </LanguageProvider>
+  );
+}
+
+function AppShell() {
   const { width: windowWidth } = useWindowDimensions();
   const isDesktop = Platform.OS === 'web' && windowWidth > 520;
 
-  const [currentScreen, setCurrentScreen] = useState('welcome'); // 'welcome' | 'tabs'
-  const [currentTab, setCurrentTab] = useState('home'); // 'home' | 'projects' | 'services' | 'customer'
-  const [projectsFilterStatus, setProjectsFilterStatus] = useState('Ongoing');
-  const [selectedProject, setSelectedProject] = useState(null);
-  const [selectedProjectTab, setSelectedProjectTab] = useState('overview');
+  // The URL (hash) is the single source of truth for what is on screen,
+  // so pages can be shared/bookmarked and the browser back button works.
+  const [route, navigate, replaceRoute] = useHashRoute();
+  const openedProjectInApp = useRef(false);
+
+  useEffect(() => {
+    initAnalytics();
+  }, []);
+
+  useEffect(() => {
+    trackPageView(buildHash(route).replace(/^#/, '') || '/');
+  }, [route]);
+
+  const currentTab = route.tab || 'home';
+  const selectedProject = route.projectId
+    ? PROJECTS_DATA.find((p) => p.id === route.projectId) || null
+    : null;
+
+  const goToTab = (tab) => navigate({ screen: 'tabs', tab });
 
   // Navigate to main tabs after clicking Explore on Welcome screen
-  const handleExplore = () => {
-    setCurrentScreen('tabs');
-    setCurrentTab('home');
-  };
+  const handleExplore = () => goToTab('home');
 
   // Switch to projects tab with a pre-selected filter (Ongoing, Completed, Future)
-  const handleNavigateToProjects = (status = 'Ongoing') => {
-    setProjectsFilterStatus(status);
-    setCurrentTab('projects');
+  const handleNavigateToProjects = (status = 'Ongoing') =>
+    navigate({ screen: 'tabs', tab: 'projects', status });
+
+  // Open a specific project (adds a history entry, so Back closes it)
+  const handleSelectProject = (project, initialTab = 'overview') => {
+    openedProjectInApp.current = true;
+    navigate({ screen: 'tabs', tab: 'projects', projectId: project.id, projectTab: initialTab });
   };
 
-  // Open modal for a specific project
-  const handleSelectProject = (project, initialTab = 'overview') => {
-    setSelectedProjectTab(initialTab);
-    setSelectedProject(project);
+  const handleCloseProject = () => {
+    if (openedProjectInApp.current && Platform.OS === 'web' && window.history.length > 1) {
+      openedProjectInApp.current = false;
+      window.history.back();
+    } else {
+      // Arrived via a shared link: there is no in-app page to go back to
+      navigate({ screen: 'tabs', tab: 'projects' });
+    }
+  };
+
+  // Tab switches inside a project update the URL without adding history entries
+  const handleProjectTabChange = (projectTab) => {
+    if (route.projectId) replaceRoute({ ...route, projectTab });
   };
 
   // Render active tab content
   const renderTabContent = () => {
     switch (currentTab) {
-      case 'home':
-        return (
-          <HomeScreen
-            onNavigateToProjects={handleNavigateToProjects}
-            onSelectProject={handleSelectProject}
-            onNavigateToServices={() => setCurrentTab('services')}
-            onNavigateToContact={() => setCurrentTab('customer')}
-          />
-        );
       case 'projects':
         return (
           <ProjectsScreen
-            initialStatus={projectsFilterStatus}
+            initialStatus={route.status || 'Ongoing'}
             onSelectProject={handleSelectProject}
           />
         );
@@ -66,19 +93,20 @@ export default function App() {
         return <ServicesScreen />;
       case 'customer':
         return <CustomerScreen />;
+      case 'home':
       default:
         return (
           <HomeScreen
             onNavigateToProjects={handleNavigateToProjects}
             onSelectProject={handleSelectProject}
-            onNavigateToServices={() => setCurrentTab('services')}
-            onNavigateToContact={() => setCurrentTab('customer')}
+            onNavigateToServices={() => goToTab('services')}
+            onNavigateToContact={() => goToTab('customer')}
           />
         );
     }
   };
 
-  const isWelcome = currentScreen === 'welcome';
+  const isWelcome = route.screen === 'welcome' && !selectedProject;
 
   return (
     <View style={[styles.outerContainer, isWelcome && styles.outerContainerWelcome]}>
@@ -99,10 +127,7 @@ export default function App() {
               <View style={styles.screenBody}>{renderTabContent()}</View>
 
               {/* Bottom Navigation Bar */}
-              <BottomNavBar
-                currentTab={currentTab}
-                onSelectTab={(tab) => setCurrentTab(tab)}
-              />
+              <BottomNavBar currentTab={currentTab} onSelectTab={goToTab} />
             </View>
           </SafeAreaView>
         )}
@@ -111,9 +136,10 @@ export default function App() {
         {selectedProject && (
           <ProjectDetailsModal
             project={selectedProject}
-            initialTab={selectedProjectTab}
+            initialTab={route.projectTab || 'overview'}
             visible={!!selectedProject}
-            onClose={() => setSelectedProject(null)}
+            onClose={handleCloseProject}
+            onTabChange={handleProjectTabChange}
           />
         )}
       </View>

@@ -1,13 +1,17 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
+import { useLanguage } from '../../i18n/LanguageContext';
+import { Icon } from '../Icon/Icon';
+import { theme } from '../../theme/theme';
 import styles from './BottomNavBar.styles';
 
 export const BottomNavBar = ({ currentTab, onSelectTab }) => {
+  const { t } = useLanguage();
   const tabs = [
-    { key: 'home', label: 'Home', icon: '🏛️' },
-    { key: 'projects', label: 'Projects', icon: '🏢' },
-    { key: 'services', label: 'Services', icon: '🤝' },
-    { key: 'customer', label: 'Customer', icon: '👤' },
+    { key: 'home', label: t('nav.home'), icon: 'home' },
+    { key: 'projects', label: t('nav.projects'), icon: 'apartment' },
+    { key: 'services', label: t('nav.services'), icon: 'handshake' },
+    { key: 'customer', label: t('nav.customer'), icon: 'contact' },
   ];
 
   return (
@@ -22,9 +26,9 @@ export const BottomNavBar = ({ currentTab, onSelectTab }) => {
               onPress={() => onSelectTab(tab.key)}
               activeOpacity={0.8}
             >
-              <Text style={[styles.tabIcon, isActive && styles.tabIconActive]}>
-                {tab.icon}
-              </Text>
+              <View style={[styles.tabIcon, isActive && styles.tabIconActive]}>
+                <Icon name={tab.icon} size={22} color={isActive ? '#FFFFFF' : theme.colors.textMuted} />
+              </View>
               <Text
                 style={[styles.tabLabel, isActive && styles.tabLabelActive]}
                 numberOfLines={1}

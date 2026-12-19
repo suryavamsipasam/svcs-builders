@@ -14,9 +14,10 @@ export const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 24,
-    fontWeight: '900',
-    color: theme.colors.primary,
+    fontWeight: '700',
+    color: theme.colors.textPrimary,
     fontFamily: theme.typography.fontSerif,
+    letterSpacing: -0.3,
   },
   headerSubtitle: {
     fontSize: 12,
@@ -48,8 +49,9 @@ export const styles = StyleSheet.create({
     borderColor: theme.colors.border,
   },
   searchIcon: {
-    fontSize: 14,
+    fontSize: 18,
     marginRight: 8,
+    color: theme.colors.textMuted,
   },
   searchInput: {
     flex: 1,
@@ -63,7 +65,7 @@ export const styles = StyleSheet.create({
   },
   listContent: {
     padding: 16,
-    paddingBottom: 40,
+    paddingBottom: 120,
   },
   emptyContainer: {
     alignItems: 'center',
@@ -73,11 +75,13 @@ export const styles = StyleSheet.create({
   emptyIcon: {
     fontSize: 44,
     marginBottom: 10,
+    color: theme.colors.primary,
   },
   emptyTitle: {
     fontSize: 16,
-    fontWeight: '800',
-    color: theme.colors.primary,
+    fontWeight: '700',
+    color: theme.colors.textPrimary,
+    letterSpacing: -0.3,
   },
   emptySub: {
     fontSize: 13,

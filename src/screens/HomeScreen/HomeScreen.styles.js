@@ -9,7 +9,7 @@ export const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 16,
     paddingTop: 14,
-    paddingBottom: 35,
+    paddingBottom: 120,
   },
   topHeader: {
     flexDirection: 'row',
@@ -44,7 +44,8 @@ export const styles = StyleSheet.create({
     borderColor: '#A3E6BA',
   },
   headerActionIcon: {
-    fontSize: 18,
+    fontSize: 19,
+    color: theme.colors.primary,
   },
   greetingSection: {
     marginBottom: 20,
@@ -53,7 +54,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
-    backgroundColor: 'rgba(23, 61, 50, 0.08)',
+    backgroundColor: 'rgba(15, 95, 59, 0.08)',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: theme.radius.full,
@@ -61,8 +62,9 @@ export const styles = StyleSheet.create({
     maxWidth: '100%',
   },
   locationIcon: {
-    fontSize: 12,
+    fontSize: 13,
     marginRight: 4,
+    color: theme.colors.primary,
   },
   locationText: {
     fontSize: 11,
@@ -72,10 +74,10 @@ export const styles = StyleSheet.create({
   },
   mainGreeting: {
     fontSize: 23,
-    fontWeight: '900',
-    color: theme.colors.primary,
+    fontWeight: '700',
+    color: theme.colors.textPrimary,
     fontFamily: theme.typography.fontSerif,
-    letterSpacing: 0.2,
+    letterSpacing: -0.3,
     lineHeight: 30,
   },
   subGreeting: {
@@ -115,13 +117,15 @@ export const styles = StyleSheet.create({
     borderColor: theme.colors.border,
   },
   pillarIcon: {
-    fontSize: 24,
+    fontSize: 28,
     marginBottom: 6,
+    color: theme.colors.primary,
   },
   pillarTitle: {
     fontSize: 14,
-    fontWeight: '800',
-    color: theme.colors.primary,
+    fontWeight: '700',
+    color: theme.colors.textPrimary,
+    letterSpacing: -0.3,
   },
   pillarDesc: {
     fontSize: 11,
@@ -200,9 +204,10 @@ export const styles = StyleSheet.create({
   },
   contactDeskTitle: {
     fontSize: 15,
-    fontWeight: '800',
-    color: theme.colors.primary,
+    fontWeight: '700',
+    color: theme.colors.textPrimary,
     textAlign: 'center',
+    letterSpacing: -0.3,
   },
   contactDeskSub: {
     fontSize: 12,
@@ -215,7 +220,7 @@ export const styles = StyleSheet.create({
     backgroundColor: theme.colors.primary,
     paddingHorizontal: 20,
     paddingVertical: 12,
-    borderRadius: theme.radius.sm,
+    borderRadius: 999,
   },
   contactDeskBtnText: {
     color: '#FFFFFF',

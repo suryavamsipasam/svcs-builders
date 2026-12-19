@@ -9,16 +9,17 @@ export const styles = StyleSheet.create({
   content: {
     padding: 16,
     paddingTop: 14,
-    paddingBottom: 40,
+    paddingBottom: 120,
   },
   header: {
     marginBottom: 16,
   },
   headerTitle: {
     fontSize: 24,
-    fontWeight: '900',
-    color: theme.colors.primary,
+    fontWeight: '700',
+    color: theme.colors.textPrimary,
     fontFamily: theme.typography.fontSerif,
+    letterSpacing: -0.3,
   },
   headerSubtitle: {
     fontSize: 13,
@@ -91,8 +92,9 @@ export const styles = StyleSheet.create({
   },
   formTitle: {
     fontSize: 16,
-    fontWeight: '800',
-    color: theme.colors.primary,
+    fontWeight: '700',
+    color: theme.colors.textPrimary,
+    letterSpacing: -0.3,
   },
   formSub: {
     fontSize: 12,
@@ -153,14 +155,14 @@ export const styles = StyleSheet.create({
     fontWeight: '800',
   },
   submitLeadButton: {
-    backgroundColor: theme.colors.accent,
+    backgroundColor: theme.colors.primary,
     paddingVertical: 14,
-    borderRadius: theme.radius.sm,
+    borderRadius: 999,
     alignItems: 'center',
     marginTop: 4,
   },
   submitLeadText: {
-    color: theme.colors.primaryDark,
+    color: '#FFFFFF',
     fontSize: 14,
     fontWeight: '800',
     letterSpacing: 0.5,
@@ -180,8 +182,9 @@ export const styles = StyleSheet.create({
   },
   successHeading: {
     fontSize: 16,
-    fontWeight: '800',
+    fontWeight: '700',
     color: '#1B8755',
+    letterSpacing: -0.3,
   },
   successSub: {
     fontSize: 12,
@@ -215,8 +218,9 @@ export const styles = StyleSheet.create({
   },
   officeCardTitle: {
     fontSize: 14,
-    fontWeight: '800',
-    color: theme.colors.primary,
+    fontWeight: '700',
+    color: theme.colors.textPrimary,
+    letterSpacing: -0.3,
   },
   directionsLink: {
     fontSize: 12,

@@ -10,11 +10,14 @@ import { theme } from '../../theme/theme';
 import { PROJECTS_DATA } from '../../data/projectsData';
 import { StatusFilterCard } from '../../components/common/StatusFilterCard/StatusFilterCard';
 import { ProjectCard } from '../../components/common/ProjectCard/ProjectCard';
+import { useLanguage } from '../../i18n/LanguageContext';
 import styles from './ProjectsScreen.styles';
+import { Icon } from '../../components/Icon/Icon';
 
 export const ProjectsScreen = ({ initialStatus = 'Ongoing', onSelectProject }) => {
   const [selectedStatus, setSelectedStatus] = useState(initialStatus);
   const [searchQuery, setSearchQuery] = useState('');
+  const { t } = useLanguage();
 
   useEffect(() => {
     if (initialStatus) {
@@ -57,7 +60,7 @@ export const ProjectsScreen = ({ initialStatus = 'Ongoing', onSelectProject }) =
         {statusCards.map((card) => (
           <StatusFilterCard
             key={card.key}
-            label={card.label}
+            label={t(`status.${card.key}`)}
             count={card.count}
             subtitle={card.subtitle}
             isActive={selectedStatus === card.key}
@@ -69,7 +72,7 @@ export const ProjectsScreen = ({ initialStatus = 'Ongoing', onSelectProject }) =
 
       {/* Search Input Bar */}
       <View style={styles.searchBarContainer}>
-        <Text style={styles.searchIcon}>🔍</Text>
+        <Text style={styles.searchIcon}><Icon name="search" /></Text>
         <TextInput
           style={styles.searchInput}
           placeholder={`Search ${selectedStatus.toLowerCase()} projects by name or location...`}
@@ -92,10 +95,16 @@ export const ProjectsScreen = ({ initialStatus = 'Ongoing', onSelectProject }) =
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyIcon}>🏢</Text>
-            <Text style={styles.emptyTitle}>No {selectedStatus} Projects Found</Text>
+            <Text style={styles.emptyIcon}><Icon name="apartment" /></Text>
+            <Text style={styles.emptyTitle}>
+              {searchQuery.trim()
+                ? `No ${selectedStatus} Projects Found`
+                : t('projects.emptyTitle', { status: t(`status.${selectedStatus}`) })}
+            </Text>
             <Text style={styles.emptySub}>
-              Try clearing your search query or select another project status above.
+              {searchQuery.trim()
+                ? 'Try clearing your search query or select another project status above.'
+                : t('projects.emptySub', { status: t(`status.${selectedStatus}`) })}
             </Text>
           </View>
         }

@@ -79,7 +79,7 @@ export const styles = StyleSheet.create({
     pointerEvents: 'none',
   },
   badgeDark: {
-    backgroundColor: 'rgba(13, 36, 29, 0.86)',
+    backgroundColor: 'rgba(10, 61, 39, 0.86)',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 6,
@@ -90,13 +90,13 @@ export const styles = StyleSheet.create({
     fontWeight: '800',
   },
   badgeGold: {
-    backgroundColor: 'rgba(182, 154, 90, 0.94)',
+    backgroundColor: 'rgba(27, 135, 85, 0.94)',
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
   },
   badgeGoldText: {
-    color: '#0D241D',
+    color: '#FFFFFF',
     fontSize: 10,
     fontWeight: '900',
   },
@@ -107,9 +107,9 @@ export const styles = StyleSheet.create({
     pointerEvents: 'auto',
   },
   fullScreenFloatBtn: {
-    backgroundColor: 'rgba(13, 36, 29, 0.88)',
+    backgroundColor: 'rgba(10, 61, 39, 0.88)',
     borderWidth: 1,
-    borderColor: '#B69A5A',
+    borderColor: '#1B8755',
     paddingHorizontal: 9,
     paddingVertical: 5,
     borderRadius: 6,
@@ -123,9 +123,9 @@ export const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: 'rgba(13, 36, 29, 0.92)',
+    backgroundColor: 'rgba(10, 61, 39, 0.92)',
     borderWidth: 1.5,
-    borderColor: '#E7C87D',
+    borderColor: '#BFF0D6',
     alignItems: 'center',
     justifyContent: 'center',
     cursor: 'pointer',
@@ -161,8 +161,8 @@ export const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.22)',
   },
   fsCtrlBtnActive: {
-    backgroundColor: '#B69A5A',
-    borderColor: '#E7C87D',
+    backgroundColor: '#1B8755',
+    borderColor: '#BFF0D6',
   },
   fsCtrlText: {
     color: '#FFFFFF',
@@ -170,7 +170,7 @@ export const styles = StyleSheet.create({
     fontWeight: '800',
   },
   fsCtrlTextDark: {
-    color: '#0D241D',
+    color: '#FFFFFF',
   },
   hintStrip: {
     marginTop: 8,
@@ -214,7 +214,7 @@ export const styles = StyleSheet.create({
     height: 290,
     borderRadius: theme.radius.md,
     overflow: 'hidden',
-    backgroundColor: '#0D241D',
+    backgroundColor: '#0A3D27',
     borderWidth: 1,
     borderColor: theme.colors.border,
     position: 'relative',
@@ -233,7 +233,7 @@ export const styles = StyleSheet.create({
     fontWeight: '900',
   },
   videoSceneRoom: {
-    color: '#E7C87D',
+    color: '#BFF0D6',
     fontSize: 11.5,
     fontWeight: '800',
     marginTop: 2,
@@ -252,7 +252,7 @@ export const styles = StyleSheet.create({
   },
   videoProgressBarFill: {
     height: '100%',
-    backgroundColor: '#B69A5A',
+    backgroundColor: '#1B8755',
   },
   scenePillsRow: {
     flexDirection: 'row',
@@ -344,7 +344,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
   },
   subMediaBtnActive: {
-    backgroundColor: '#173D32',
+    backgroundColor: '#0F5F3B',
     borderColor: theme.colors.accent,
   },
   subMediaBtnText: {
@@ -367,8 +367,9 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
   },
   emptyMediaIcon: {
-    fontSize: 30,
+    fontSize: 34,
     marginBottom: 8,
+    color: theme.colors.primary,
   },
   emptyMediaTitle: {
     fontSize: 13.5,

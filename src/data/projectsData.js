@@ -44,6 +44,10 @@ export const PROJECTS_DATA = [
     mapLocation: {
       address: 'Nagulapadu Road, Near Excise Police Station, Addanki, Andhra Pradesh',
       landmark: "Near Excise Police Station • 40' Wide Approach Road",
+      // TODO: add the exact site pin (open Google Maps, long-press the site,
+      // copy the two numbers) so directions and the map point to the plot.
+      latitude: null,
+      longitude: null,
       googleMapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Nagulapadu+Road+Addanki+Andhra+Pradesh',
       nearbyLandmarks: [
@@ -70,6 +74,45 @@ export const PROJECTS_DATA = [
     openSpace: '809.68 Sft Tot-Lot',
     bhkTypes: ['2 BHK (1164 Sft)', '3 BHK (1632 & 1641 Sft)'],
     heroImage: '/images/royal-residency/02-exterior-elevation.jpg',
+
+    // TODO: put the brochure PDF in public/brochures/ and set e.g.
+    // '/brochures/royal-residency.pdf'. While null, the button asks for it on WhatsApp.
+    brochurePdfUrl: null,
+
+    // Price & EMI calculator. While pricePerSqft is null, visitors type a rate
+    // themselves and see an "Ask current rate" button.
+    pricing: {
+      pricePerSqft: null,
+      defaultDownPaymentPercent: 20,
+      defaultInterestRate: 8.5,
+      defaultTenureYears: 20,
+    },
+
+    // Flat availability chart. Flat numbers are <floor><unit>, e.g. 101 = Floor 1, Unit 1.
+    // IMPORTANT: update `statuses` before launch – any flat not listed shows as Available.
+    // Example: statuses: { '101': 'sold', '203': 'booked' }
+    unitInventory: {
+      floors: 5,
+      unitsPerFloor: 7,
+      lastUpdated: null, // e.g. '19 Dec 2026'
+      // Which floor plan each unit position uses (from the typical floor plan)
+      unitPlanMap: {
+        1: 'royal-1641-sft',
+        2: 'royal-1641-sft',
+        3: 'royal-1641-sft',
+        4: 'royal-1632-sft',
+        5: 'royal-1164-sft',
+        6: 'royal-1164-sft',
+        7: 'royal-1632-sft',
+      },
+      statuses: {},
+    },
+
+    // Dated site photos for the Site Progress tab. Put images in
+    // public/images/royal-residency/progress/ and list them newest first:
+    // { image: '/images/royal-residency/progress/2026-12-15.jpg', date: '15 Dec 2026', caption: '5th floor slab' }
+    progressPhotos: [],
+
     images: [
       '/images/royal-residency/02-exterior-elevation.jpg',
       '/images/royal-residency/01-cover.jpg',

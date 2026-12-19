@@ -20,6 +20,7 @@ import { buildApartment3D, disposeObject3D } from './buildApartment3D';
 import { MiniFloorMapHUD } from './MiniFloorMapHUD';
 import { RealMediaPanel } from './RealMediaPanel';
 import styles from './Tour360Viewer.styles';
+import { Icon } from '../Icon/Icon';
 
 const UNIT_KEYS = ['royal-1164-sft', 'royal-1632-sft', 'royal-1641-sft'];
 const STOP_DURATION_MS = 3400;
@@ -536,8 +537,8 @@ export const Tour360Viewer = ({ initialUnitId = 'royal-1164-sft' }) => {
                 <Text style={styles.badgeGoldText}>
                   {mode === 'walkthrough'
                     ? isWalkPlaying
-                      ? '▶ VIDEO'
-                      : '❚❚ PAUSED'
+                      ? <><Icon name="play" gap />VIDEO</>
+                      : <><Icon name="pause" gap />PAUSED</>
                     : '360° MODEL'}
                 </Text>
               </View>
@@ -559,7 +560,7 @@ export const Tour360Viewer = ({ initialUnitId = 'royal-1164-sft' }) => {
                   onPress={() => setIsFullScreen(true)}
                   activeOpacity={0.85}
                 >
-                  <Text style={styles.fullScreenFloatText}>⛶ Full Screen</Text>
+                  <Text style={styles.fullScreenFloatText}><Icon name="fullscreen" gap />Full Screen</Text>
                 </TouchableOpacity>
               ))}
           </View>
@@ -633,7 +634,7 @@ export const Tour360Viewer = ({ initialUnitId = 'royal-1164-sft' }) => {
                   onPress={handleTogglePlayVideo}
                 >
                   <Text style={[styles.fsCtrlText, isWalkPlaying && styles.fsCtrlTextDark]}>
-                    {isWalkPlaying ? '⏸ Pause Tour' : '▶ Play Tour'}
+                    <Icon name={isWalkPlaying ? 'pause' : 'play'} gap />{isWalkPlaying ? 'Pause Tour' : 'Play Tour'}
                   </Text>
                 </TouchableOpacity>
               )}
@@ -643,7 +644,7 @@ export const Tour360Viewer = ({ initialUnitId = 'royal-1164-sft' }) => {
                 onPress={() => setIsAutoRotate((v) => !v)}
               >
                 <Text style={[styles.fsCtrlText, isAutoRotate && styles.fsCtrlTextDark]}>
-                  {isAutoRotate ? '🔄 Auto Rotate: On' : '🔄 Auto Rotate: Off'}
+                  <Icon name="rotate" gap />{isAutoRotate ? 'Auto Rotate: On' : 'Auto Rotate: Off'}
                 </Text>
               </TouchableOpacity>
 
@@ -685,7 +686,7 @@ export const Tour360Viewer = ({ initialUnitId = 'royal-1164-sft' }) => {
                 onPress={handleBookVisit}
               >
                 <Text style={[styles.fsCtrlText, styles.fsCtrlTextDark]}>
-                  💬 Book Visit
+                  <Icon name="whatsapp" gap />Book Visit
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
@@ -786,7 +787,7 @@ export const Tour360Viewer = ({ initialUnitId = 'royal-1164-sft' }) => {
           }}
         >
           <Text style={[styles.modeBtnText, mode === 'walkthrough' && styles.modeBtnTextActive]}>
-            🎥 Walkthrough Video
+            <Icon name="videocam" gap />Walkthrough Video
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -797,7 +798,7 @@ export const Tour360Viewer = ({ initialUnitId = 'royal-1164-sft' }) => {
           }}
         >
           <Text style={[styles.modeBtnText, mode === '3d' && styles.modeBtnTextActive]}>
-            🔄 360° Model
+            <Icon name="rotate" gap />360° Model
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -805,7 +806,7 @@ export const Tour360Viewer = ({ initialUnitId = 'royal-1164-sft' }) => {
           onPress={() => setMode('renders')}
         >
           <Text style={[styles.modeBtnText, mode === 'renders' && styles.modeBtnTextActive]}>
-            🖼️ HD & Video
+            <Icon name="gallery" gap />HD & Video
           </Text>
         </TouchableOpacity>
       </View>
@@ -818,7 +819,7 @@ export const Tour360Viewer = ({ initialUnitId = 'royal-1164-sft' }) => {
           {mode === 'walkthrough' ? (
             <>
               <Text style={styles.hintStrip}>
-                Drag anywhere to rotate 360° • Tap ⛶ Full Screen for true full-screen view
+                Drag anywhere to rotate 360° • Tap <Icon name="fullscreen" gap />Full Screen for true full-screen view
               </Text>
 
               <View style={styles.controlsRow}>
@@ -827,7 +828,7 @@ export const Tour360Viewer = ({ initialUnitId = 'royal-1164-sft' }) => {
                   onPress={handleTogglePlayVideo}
                 >
                   <Text style={[styles.ctrlBtnText, styles.ctrlBtnTextLight]}>
-                    {isWalkPlaying ? '⏸ Pause Video' : '▶ Play Video'}
+                    <Icon name={isWalkPlaying ? 'pause' : 'play'} gap />{isWalkPlaying ? 'Pause Video' : 'Play Video'}
                   </Text>
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -835,7 +836,7 @@ export const Tour360Viewer = ({ initialUnitId = 'royal-1164-sft' }) => {
                   onPress={() => setIsAutoRotate((v) => !v)}
                 >
                   <Text style={[styles.ctrlBtnText, isAutoRotate && styles.ctrlBtnTextLight]}>
-                    {isAutoRotate ? '🔄 Auto Rotate: On' : '🔄 Auto Rotate: Off'}
+                    <Icon name="rotate" gap />{isAutoRotate ? 'Auto Rotate: On' : 'Auto Rotate: Off'}
                   </Text>
                 </TouchableOpacity>
                 {Platform.OS === 'web' && (
@@ -843,7 +844,7 @@ export const Tour360Viewer = ({ initialUnitId = 'royal-1164-sft' }) => {
                     style={styles.ctrlBtn}
                     onPress={() => setIsFullScreen(true)}
                   >
-                    <Text style={styles.ctrlBtnText}>⛶ Full Screen</Text>
+                    <Text style={styles.ctrlBtnText}><Icon name="fullscreen" gap />Full Screen</Text>
                   </TouchableOpacity>
                 )}
                 <TouchableOpacity
@@ -866,7 +867,7 @@ export const Tour360Viewer = ({ initialUnitId = 'royal-1164-sft' }) => {
                   disabled={isRecording}
                 >
                   <Text style={[styles.ctrlBtnText, isRecording && styles.ctrlBtnTextLight]}>
-                    {isRecording ? '● Recording Tour...' : '⬇ Save Full Video'}
+                    {isRecording ? '● Recording Tour...' : <><Icon name="download" gap />Save Full Video</>}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -895,7 +896,7 @@ export const Tour360Viewer = ({ initialUnitId = 'royal-1164-sft' }) => {
           ) : (
             <>
               <Text style={styles.hintStrip}>
-                Drag with finger/mouse to rotate 360° • Tap ⛶ Full Screen for true full view
+                Drag with finger/mouse to rotate 360° • Tap <Icon name="fullscreen" gap />Full Screen for true full view
               </Text>
 
               <View style={styles.controlsRow}>
@@ -904,7 +905,7 @@ export const Tour360Viewer = ({ initialUnitId = 'royal-1164-sft' }) => {
                   onPress={() => setIsAutoRotate((v) => !v)}
                 >
                   <Text style={[styles.ctrlBtnText, isAutoRotate && styles.ctrlBtnTextLight]}>
-                    {isAutoRotate ? '⏸ Pause Auto Rotate' : '▶ Auto Rotate'}
+                    <Icon name={isAutoRotate ? 'pause' : 'play'} gap />{isAutoRotate ? 'Pause Auto Rotate' : 'Auto Rotate'}
                   </Text>
                 </TouchableOpacity>
                 {Platform.OS === 'web' && (
@@ -912,7 +913,7 @@ export const Tour360Viewer = ({ initialUnitId = 'royal-1164-sft' }) => {
                     style={styles.ctrlBtn}
                     onPress={() => setIsFullScreen(true)}
                   >
-                    <Text style={styles.ctrlBtnText}>⛶ Full Screen</Text>
+                    <Text style={styles.ctrlBtnText}><Icon name="fullscreen" gap />Full Screen</Text>
                   </TouchableOpacity>
                 )}
                 <TouchableOpacity style={styles.ctrlBtn} onPress={() => setCameraPreset('iso')}>
@@ -939,7 +940,7 @@ export const Tour360Viewer = ({ initialUnitId = 'royal-1164-sft' }) => {
                   disabled={isRecording}
                 >
                   <Text style={[styles.ctrlBtnText, isRecording && styles.ctrlBtnTextLight]}>
-                    {isRecording ? '● Recording 6s...' : '⬇ Save 360° Video'}
+                    {isRecording ? '● Recording 6s...' : <><Icon name="download" gap />Save 360° Video</>}
                   </Text>
                 </TouchableOpacity>
               </View>

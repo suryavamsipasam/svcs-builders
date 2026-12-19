@@ -3,6 +3,6 @@ import App from './App';
 
 test('renders Sri Venkateswara Constructions branding', () => {
   render(<App />);
-  const brandElement = screen.getByText(/Sri Venkateswara/i);
-  expect(brandElement).toBeInTheDocument();
+  const brandElements = screen.getAllByText(/Sri Venkateswara/i);
+  expect(brandElements.length).toBeGreaterThan(0);
 });

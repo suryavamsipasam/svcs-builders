@@ -12,11 +12,11 @@ export const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: theme.colors.primary,
+    fontSize: 19,
+    fontWeight: '700',
+    color: theme.colors.textPrimary,
     fontFamily: theme.typography.fontSerif,
-    letterSpacing: 0.3,
+    letterSpacing: -0.3,
   },
   subtitle: {
     fontSize: 12,
@@ -25,7 +25,7 @@ export const styles = StyleSheet.create({
   },
   actionText: {
     fontSize: 12,
-    fontWeight: '800',
+    fontWeight: '700',
     color: theme.colors.accent,
     paddingLeft: 8,
   },

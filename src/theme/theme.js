@@ -1,42 +1,50 @@
 // Sri Venkateswara Constructions - Design System & Theme Tokens
-// Visual Theme: Premium Ivory, Deep Green, Muted Gold & White
+// Visual Theme: "Fresh Modern" – clean white, fresh green, soft mint, frosted glass.
+// One typeface (Outfit) for every heading and body text; Telugu falls back to Noto Sans Telugu.
 import { Platform } from 'react-native';
+
+const OUTFIT_WEB = "'Outfit', 'Noto Sans Telugu', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
 
 export const theme = {
   colors: {
-    // Deep Green primary brand
-    primary: '#173D32',
-    primaryDark: '#0D241D',
-    primaryLight: '#235345',
-    primarySubtle: 'rgba(23, 61, 50, 0.08)',
+    // Fresh green brand
+    primary: '#178050', // buttons, active states, key text
+    primaryDark: '#0F5F3B', // gradients' deep end, pressed states
+    primaryLight: '#1B8755',
+    primarySubtle: 'rgba(23, 128, 80, 0.08)',
 
-    // Muted Gold luxury accent
-    accent: '#B69A5A',
-    accentLight: '#D4AF37',
-    accentBright: '#F9D77E',
-    accentSoft: '#F5EED9',
-    accentSubtle: 'rgba(182, 154, 90, 0.15)',
+    // Accent = brighter green for links, labels and highlights
+    accent: '#1B8755',
+    accentLight: '#34B37A',
+    accentBright: '#BFF0D6', // highlight text on dark-green surfaces
+    accentSoft: '#EEF7F2', // mint card fill
+    accentSubtle: 'rgba(27, 135, 85, 0.12)',
 
-    // Premium Ivory background
-    background: '#F5F0E6',
-    backgroundSubtle: '#EDE6D8',
-    backgroundLight: '#FAF7F0',
+    // Backgrounds
+    background: '#F6FAF7',
+    backgroundSubtle: '#EAF3EE',
+    backgroundLight: '#F9FCFA',
 
-    // Pure White cards and surfaces
+    // Surfaces
     surface: '#FFFFFF',
-    surfaceTranslucent: 'rgba(255, 255, 255, 0.94)',
+    surfaceTranslucent: 'rgba(255, 255, 255, 0.86)',
 
     // Typography hierarchy
-    textPrimary: '#141E19',   // Deep slate
-    textSecondary: '#4A5A53', // Muted forest slate
-    textMuted: '#829189',     // Subtle caption gray
+    textPrimary: '#10231B',
+    textSecondary: '#3F5148',
+    textMuted: '#7A877F',
     textLight: '#FFFFFF',
-    textGold: '#B69A5A',
+    textGold: '#1B8755', // legacy name, now the accent green
 
-    // Structural borders and lines
-    border: '#E3DAC9',
-    borderLight: 'rgba(227, 218, 201, 0.6)',
-    borderGold: 'rgba(182, 154, 90, 0.4)',
+    // Borders
+    border: '#E1EBE5',
+    borderLight: 'rgba(225, 235, 229, 0.6)',
+    borderGold: 'rgba(27, 135, 85, 0.28)', // legacy name, accent border
+
+    // Frosted glass
+    glassLight: 'rgba(255, 255, 255, 0.78)', // glass on light screens (bottom menu, headers)
+    glassOnImage: 'rgba(255, 255, 255, 0.2)', // glass over photos (white text on top)
+    glassBorder: 'rgba(255, 255, 255, 0.55)',
 
     // Utility & status
     success: '#1B8755',
@@ -47,18 +55,10 @@ export const theme = {
   },
 
   typography: {
-    fontSerif: Platform.select({
-      ios: 'Georgia',
-      android: 'serif',
-      web: "'Cinzel', Georgia, serif",
-      default: 'serif',
-    }),
-    fontSans: Platform.select({
-      ios: 'System',
-      android: 'sans-serif',
-      web: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-      default: 'sans-serif',
-    }),
+    // Single heading face for every title ("fontSerif" kept as the legacy key name)
+    fontSerif: Platform.select({ web: OUTFIT_WEB, ios: 'System', android: 'sans-serif-medium', default: 'sans-serif' }),
+    fontHeading: Platform.select({ web: OUTFIT_WEB, ios: 'System', android: 'sans-serif-medium', default: 'sans-serif' }),
+    fontSans: Platform.select({ web: OUTFIT_WEB, ios: 'System', android: 'sans-serif', default: 'sans-serif' }),
     sizes: {
       hero: 28,
       title: 22,
@@ -71,37 +71,41 @@ export const theme = {
   },
 
   radius: {
-    xs: 4,
-    sm: 8,
-    md: 12,
-    lg: 18,
-    xl: 24,
+    xs: 6,
+    sm: 10,
+    md: 14,
+    lg: 20,
+    xl: 26,
     full: 9999,
   },
 
   shadows: {
     card: {
-      shadowColor: '#173D32',
+      shadowColor: '#0F5F3B',
       shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.08,
-      shadowRadius: 12,
-      elevation: 3,
+      shadowOpacity: 0.06,
+      shadowRadius: 14,
+      elevation: 2,
     },
     float: {
-      shadowColor: '#173D32',
-      shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: 0.14,
-      shadowRadius: 20,
+      shadowColor: '#0F5F3B',
+      shadowOffset: { width: 0, height: 10 },
+      shadowOpacity: 0.12,
+      shadowRadius: 24,
       elevation: 6,
     },
     goldGlow: {
-      shadowColor: '#B69A5A',
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.35,
-      shadowRadius: 14,
+      // legacy name: soft green glow under primary buttons
+      shadowColor: '#1B8755',
+      shadowOffset: { width: 0, height: 6 },
+      shadowOpacity: 0.28,
+      shadowRadius: 16,
       elevation: 4,
     },
   },
+
+  // Frosted-glass blur (web only; native ignores it and shows the translucent fill)
+  glass: Platform.OS === 'web' ? { backdropFilter: 'blur(16px) saturate(1.4)' } : {},
 };
 
 export default theme;

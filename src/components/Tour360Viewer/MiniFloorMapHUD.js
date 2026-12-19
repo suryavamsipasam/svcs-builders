@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
+import { Icon } from '../Icon/Icon';
 
 /**
  * Compact proportional floor-plan mini-map with Vastu North compass.
@@ -45,7 +46,7 @@ export const MiniFloorMapHUD = ({
         backgroundColor: 'rgba(10, 22, 18, 0.84)',
         borderRadius: 8,
         borderWidth: 1,
-        borderColor: 'rgba(182, 154, 90, 0.7)',
+        borderColor: 'rgba(27, 135, 85, 0.7)',
         padding: 5,
         alignItems: 'center',
       }}
@@ -61,21 +62,21 @@ export const MiniFloorMapHUD = ({
           paddingHorizontal: 2,
         }}
       >
-        <Text style={{ color: '#E7C87D', fontSize: 8.5, fontWeight: '800' }}>
+        <Text style={{ color: '#BFF0D6', fontSize: 8.5, fontWeight: '800' }}>
           RADAR
         </Text>
         <View
           style={{
             flexDirection: 'row',
             alignItems: 'center',
-            backgroundColor: 'rgba(182, 154, 90, 0.2)',
+            backgroundColor: 'rgba(27, 135, 85, 0.2)',
             paddingHorizontal: 4,
             paddingVertical: 1,
             borderRadius: 4,
           }}
         >
           <Text style={{ color: '#FFFFFF', fontSize: 8.5, fontWeight: '900' }}>
-            🧭 N →
+            <Icon name="compass" gap />N →
           </Text>
         </View>
       </View>
@@ -109,7 +110,7 @@ export const MiniFloorMapHUD = ({
                 width: rw,
                 height: rh,
                 backgroundColor: isActive
-                  ? 'rgba(231, 200, 125, 0.92)'
+                  ? 'rgba(191, 240, 214, 0.92)'
                   : 'rgba(255, 255, 255, 0.18)',
                 borderWidth: 1,
                 borderColor: isActive ? '#FFFFFF' : 'rgba(255, 255, 255, 0.35)',
@@ -123,7 +124,7 @@ export const MiniFloorMapHUD = ({
                     width: 6,
                     height: 6,
                     borderRadius: 3,
-                    backgroundColor: '#0D241D',
+                    backgroundColor: '#0A3D27',
                   }}
                 />
               ) : null}

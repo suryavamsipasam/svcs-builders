@@ -19,8 +19,8 @@ export const SVCSLogo = ({
             width: size,
             height: size,
             borderRadius: size * 0.28,
-            backgroundColor: isDark ? 'rgba(182, 154, 90, 0.16)' : theme.colors.primary,
-            borderColor: theme.colors.accent,
+            backgroundColor: isDark ? 'rgba(255, 255, 255, 0.14)' : theme.colors.primary,
+            borderColor: isDark ? 'rgba(255, 255, 255, 0.5)' : theme.colors.accent,
           },
         ]}
       >
@@ -54,7 +54,7 @@ export const SVCSLogo = ({
               style={[
                 styles.subName,
                 {
-                  color: theme.colors.accent,
+                  color: isDark ? theme.colors.accentBright : theme.colors.accent,
                   fontSize: size * 0.26,
                 },
               ]}

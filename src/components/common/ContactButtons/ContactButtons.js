@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import styles from './ContactButtons.styles';
 import { openWhatsApp, dialPhoneNumber } from '../../../services/contactService';
+import { Icon } from '../../Icon/Icon';
 
 export const ContactButtons = ({
   onWhatsApp,
@@ -34,7 +35,7 @@ export const ContactButtons = ({
         onPress={handleWhatsApp}
         activeOpacity={0.85}
       >
-        <Text style={styles.icon}>💬</Text>
+        <Text style={styles.icon}><Icon name="whatsapp" /></Text>
         <Text style={styles.whatsappText}>{whatsAppLabel}</Text>
       </TouchableOpacity>
 
@@ -43,7 +44,7 @@ export const ContactButtons = ({
         onPress={handleCall}
         activeOpacity={0.85}
       >
-        <Text style={styles.icon}>📞</Text>
+        <Text style={styles.icon}><Icon name="phone" /></Text>
         <Text style={styles.callText}>{callLabel}</Text>
       </TouchableOpacity>
     </View>

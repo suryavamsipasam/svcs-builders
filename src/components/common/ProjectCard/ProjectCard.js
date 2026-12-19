@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, Image } from 'react-native';
 import styles from './ProjectCard.styles';
 import { SpecChip } from '../SpecChip/SpecChip';
+import { Icon } from '../../Icon/Icon';
 
 export const ProjectCard = ({
   project,
@@ -33,38 +34,56 @@ export const ProjectCard = ({
       onPress={() => onPress && onPress(project)}
       activeOpacity={0.92}
     >
-      <Image
-        source={{ uri: project.heroImage }}
-        style={[styles.image, isFeatured && styles.imageFeatured]}
-      />
+      <View style={styles.imageWrap}>
+        <Image
+          source={{ uri: project.heroImage }}
+          style={[styles.image, isFeatured && styles.imageFeatured]}
+        />
 
-      <View style={styles.badgeRow}>
-        <View style={[styles.statusBadge, getStatusStyle()]}>
-          <Text style={styles.statusText}>
-            {project.status.toUpperCase()}
-            {project.status === 'Ongoing' ? ` • ${project.progressPercent}% DONE` : ''}
-          </Text>
+        <View style={styles.badgeRow}>
+          <View style={[styles.statusBadge, getStatusStyle()]}>
+            <Text style={styles.statusText}>
+              {project.status}
+              {project.status === 'Ongoing' ? ` · ${project.progressPercent}% done` : ''}
+            </Text>
+          </View>
+
+          <View style={styles.secondaryBadge}>
+            <Text style={styles.secondaryBadgeText}>
+              {isFeatured ? (project.badgeText || 'Featured project') : project.category}
+            </Text>
+          </View>
         </View>
 
-        <View style={styles.secondaryBadge}>
-          <Text style={styles.secondaryBadgeText}>
-            {isFeatured ? (project.badgeText || 'FEATURED PROJECT') : project.category}
-          </Text>
-        </View>
+        {/* Frosted-glass caption over the photo (featured card) */}
+        {isFeatured && (
+          <View style={styles.glassCaption}>
+            <Text style={styles.glassCaptionTitle} numberOfLines={1}>
+              {project.title}
+            </Text>
+            <Text style={styles.glassCaptionSub} numberOfLines={1}>
+              <Icon name="place" gap />{project.location}
+            </Text>
+          </View>
+        )}
       </View>
 
       <View style={styles.cardBody}>
-        <View style={styles.titleRow}>
-          <Text style={styles.title}>{project.title}</Text>
-          {!isFeatured && <Text style={styles.priceTag}>{project.priceFull}</Text>}
-        </View>
+        {!isFeatured && (
+          <>
+            <View style={styles.titleRow}>
+              <Text style={styles.title}>{project.title}</Text>
+              <Text style={styles.priceTag}>{project.priceFull}</Text>
+            </View>
 
-        <View style={styles.locationRow}>
-          <Text style={styles.location} numberOfLines={1}>
-            📍 {project.location}
-          </Text>
-          <Text style={styles.mapHintText}>Map ↗</Text>
-        </View>
+            <View style={styles.locationRow}>
+              <Text style={styles.location} numberOfLines={1}>
+                <Icon name="place" gap />{project.location}
+              </Text>
+              <Text style={styles.mapHintText}>Map ↗</Text>
+            </View>
+          </>
+        )}
 
         <View style={styles.specRow}>
           {project.bhkTypes && project.bhkTypes.length > 0 && (
@@ -90,12 +109,12 @@ export const ProjectCard = ({
             <View style={styles.previewTextRow}>
               {project.amenities && (
                 <Text style={styles.previewText}>
-                  ✨ {project.amenities.length} Amenities
+                  <Icon name="sparkle" gap />{project.amenities.length} Amenities
                 </Text>
               )}
               {project.floorPlans && project.floorPlans.length > 0 && (
                 <Text style={styles.previewText}>
-                  📐 {project.floorPlans.length} Plans
+                  <Icon name="floorplan" gap />{project.floorPlans.length} Plans
                 </Text>
               )}
             </View>

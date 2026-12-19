@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
 import { openWhatsApp } from '../../services/contactService';
 import styles from './Tour360Viewer.styles';
+import { Icon } from '../Icon/Icon';
 
 const CINEMA_DURATION_MS = 4500;
 
@@ -144,7 +145,7 @@ export const RealMediaPanel = ({
                 width: '100%',
                 height: '100%',
                 objectFit: isFullScreen ? 'contain' : 'cover',
-                backgroundColor: '#0D241D',
+                backgroundColor: '#0A3D27',
                 transform: `scale(${pan.scale}) translate(${pan.x}%, ${pan.y}%)`,
                 transition: 'transform 4.3s ease-in-out',
               }}
@@ -168,7 +169,7 @@ export const RealMediaPanel = ({
             {!isFullScreen && (
               <View style={styles.badgeGold}>
                 <Text style={styles.badgeGoldText}>
-                  {isPlaying ? '▶ CINEMA' : '❚❚ PAUSED'}
+                  <Icon name={isPlaying ? 'play' : 'pause'} gap />{isPlaying ? 'CINEMA' : 'PAUSED'}
                 </Text>
               </View>
             )}
@@ -185,7 +186,7 @@ export const RealMediaPanel = ({
                   style={styles.fullScreenFloatBtn}
                   onPress={() => setIsFullScreen(true)}
                 >
-                  <Text style={styles.fullScreenFloatText}>⛶ Full Screen</Text>
+                  <Text style={styles.fullScreenFloatText}><Icon name="fullscreen" gap />Full Screen</Text>
                 </TouchableOpacity>
               ))}
           </View>
@@ -213,7 +214,7 @@ export const RealMediaPanel = ({
                 onPress={() => setIsPlaying((v) => !v)}
               >
                 <Text style={[styles.fsCtrlText, isPlaying && styles.fsCtrlTextDark]}>
-                  {isPlaying ? '⏸ Pause' : '▶ Play'}
+                  <Icon name={isPlaying ? 'pause' : 'play'} gap />{isPlaying ? 'Pause' : 'Play'}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
@@ -233,7 +234,7 @@ export const RealMediaPanel = ({
                 onPress={handleBookVisit}
               >
                 <Text style={[styles.fsCtrlText, styles.fsCtrlTextDark]}>
-                  💬 Book Visit
+                  <Icon name="whatsapp" gap />Book Visit
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
@@ -263,7 +264,7 @@ export const RealMediaPanel = ({
                 width: '100vw',
                 height: '100dvh',
                 zIndex: 2147483647,
-                backgroundColor: '#0D241D',
+                backgroundColor: '#0A3D27',
                 overflow: 'hidden',
               }}
             >
@@ -292,7 +293,7 @@ export const RealMediaPanel = ({
               subMode === 'cinema' && styles.subMediaBtnTextActive,
             ]}
           >
-            🎬 HD Cinema Tour
+            <Icon name="movie" gap />HD Cinema Tour
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -305,7 +306,7 @@ export const RealMediaPanel = ({
               subMode === 'video' && styles.subMediaBtnTextActive,
             ]}
           >
-            📹 Real Video {hasRealVideo ? '●' : ''}
+            <Icon name="videocam" gap />Real Video {hasRealVideo ? '●' : ''}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -318,7 +319,7 @@ export const RealMediaPanel = ({
               subMode === 'pano' && styles.subMediaBtnTextActive,
             ]}
           >
-            🌐 360° Panorama {hasPanoramas ? '●' : ''}
+            <Icon name="panorama" gap />360° Panorama {hasPanoramas ? '●' : ''}
           </Text>
         </TouchableOpacity>
       </View>
@@ -332,12 +333,12 @@ export const RealMediaPanel = ({
               onPress={() => setIsPlaying((v) => !v)}
             >
               <Text style={[styles.ctrlBtnText, styles.ctrlBtnTextLight]}>
-                {isPlaying ? '⏸ Pause' : '▶ Play'}
+                <Icon name={isPlaying ? 'pause' : 'play'} gap />{isPlaying ? 'Pause' : 'Play'}
               </Text>
             </TouchableOpacity>
             {Platform.OS === 'web' && (
               <TouchableOpacity style={styles.ctrlBtn} onPress={() => setIsFullScreen(true)}>
-                <Text style={styles.ctrlBtnText}>⛶ Full Screen</Text>
+                <Text style={styles.ctrlBtnText}><Icon name="fullscreen" gap />Full Screen</Text>
               </TouchableOpacity>
             )}
             <TouchableOpacity
@@ -353,7 +354,7 @@ export const RealMediaPanel = ({
               <Text style={styles.ctrlBtnText}>Next →</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.ctrlBtn} onPress={handleBookVisit}>
-              <Text style={styles.ctrlBtnText}>💬 Book Visit</Text>
+              <Text style={styles.ctrlBtnText}><Icon name="whatsapp" gap />Book Visit</Text>
             </TouchableOpacity>
           </View>
 
@@ -403,7 +404,7 @@ export const RealMediaPanel = ({
             )
           ) : (
             <View style={styles.emptyMediaCard}>
-              <Text style={styles.emptyMediaIcon}>📹</Text>
+              <Text style={styles.emptyMediaIcon}><Icon name="videocam" /></Text>
               <Text style={styles.emptyMediaTitle}>Real Site / Render Video Slot Ready</Text>
               <Text style={styles.emptyMediaSub}>
                 Drop an exported Coohom / Homestyler or Addanki site .mp4 video into{' '}
@@ -412,7 +413,7 @@ export const RealMediaPanel = ({
               </Text>
               <TouchableOpacity style={styles.emptyMediaBtn} onPress={handleBookVisit}>
                 <Text style={styles.emptyMediaBtnText}>
-                  💬 Request Sample Flat Video on WhatsApp
+                  <Icon name="whatsapp" gap />Request Sample Flat Video on WhatsApp
                 </Text>
               </TouchableOpacity>
             </View>
@@ -431,7 +432,7 @@ export const RealMediaPanel = ({
             </View>
           ) : (
             <View style={styles.emptyMediaCard}>
-              <Text style={styles.emptyMediaIcon}>🌐</Text>
+              <Text style={styles.emptyMediaIcon}><Icon name="panorama" /></Text>
               <Text style={styles.emptyMediaTitle}>360° Equirectangular Panorama Ready</Text>
               <Text style={styles.emptyMediaSub}>
                 Place 360° panorama .jpg exports from Coohom / Homestyler into{' '}
@@ -440,7 +441,7 @@ export const RealMediaPanel = ({
               </Text>
               <TouchableOpacity style={styles.emptyMediaBtn} onPress={handleBookVisit}>
                 <Text style={styles.emptyMediaBtnText}>
-                  💬 Book In-Person Site Visit ({unitLabel})
+                  <Icon name="whatsapp" gap />Book In-Person Site Visit ({unitLabel})
                 </Text>
               </TouchableOpacity>
             </View>

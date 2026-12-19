@@ -9,16 +9,17 @@ export const styles = StyleSheet.create({
   content: {
     padding: 16,
     paddingTop: 14,
-    paddingBottom: 40,
+    paddingBottom: 120,
   },
   header: {
     marginBottom: 16,
   },
   headerTitle: {
     fontSize: 24,
-    fontWeight: '900',
-    color: theme.colors.primary,
+    fontWeight: '700',
+    color: theme.colors.textPrimary,
     fontFamily: theme.typography.fontSerif,
+    letterSpacing: -0.3,
   },
   headerSubtitle: {
     fontSize: 13,
@@ -36,7 +37,7 @@ export const styles = StyleSheet.create({
   },
   modelTag: {
     alignSelf: 'flex-start',
-    backgroundColor: 'rgba(23, 61, 50, 0.08)',
+    backgroundColor: 'rgba(15, 95, 59, 0.08)',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 4,
@@ -50,8 +51,9 @@ export const styles = StyleSheet.create({
   },
   coreModelTitle: {
     fontSize: 16,
-    fontWeight: '800',
-    color: theme.colors.primary,
+    fontWeight: '700',
+    color: theme.colors.textPrimary,
+    letterSpacing: -0.3,
   },
   coreModelDesc: {
     fontSize: 12,
@@ -69,23 +71,26 @@ export const styles = StyleSheet.create({
   },
   flagshipTag: {
     alignSelf: 'flex-start',
-    backgroundColor: theme.colors.accent,
+    backgroundColor: 'rgba(255, 255, 255, 0.18)',
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 4,
+    borderRadius: 999,
     marginBottom: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.35)',
   },
   flagshipTagText: {
-    color: theme.colors.primaryDark,
+    color: '#FFFFFF',
     fontSize: 10,
     fontWeight: '900',
     letterSpacing: 1,
   },
   partnershipTitle: {
     fontSize: 22,
-    fontWeight: '900',
+    fontWeight: '700',
     color: '#FFFFFF',
     fontFamily: theme.typography.fontSerif,
+    letterSpacing: -0.3,
   },
   partnershipSubtitle: {
     fontSize: 13,
@@ -102,7 +107,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: 'rgba(182, 154, 90, 0.3)',
+    borderColor: 'rgba(27, 135, 85, 0.3)',
   },
   ratioBox: {
     flex: 1,
@@ -153,13 +158,13 @@ export const styles = StyleSheet.create({
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: theme.colors.accent,
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 2,
   },
   stepNumberText: {
-    color: theme.colors.primaryDark,
+    color: theme.colors.primary,
     fontSize: 11,
     fontWeight: '900',
   },
@@ -175,12 +180,12 @@ export const styles = StyleSheet.create({
     marginTop: 1,
   },
   calcContainer: {
-    backgroundColor: 'rgba(13, 36, 29, 0.95)',
+    backgroundColor: 'rgba(10, 61, 39, 0.95)',
     borderRadius: theme.radius.md,
     padding: 14,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: 'rgba(182, 154, 90, 0.35)',
+    borderColor: 'rgba(27, 135, 85, 0.35)',
   },
   calcTitle: {
     fontSize: 13,
@@ -225,7 +230,7 @@ export const styles = StyleSheet.create({
   },
   calcResultBox: {
     flex: 1,
-    backgroundColor: 'rgba(182, 154, 90, 0.15)',
+    backgroundColor: 'rgba(27, 135, 85, 0.15)',
     borderRadius: theme.radius.sm,
     padding: 10,
     alignItems: 'center',
@@ -249,8 +254,9 @@ export const styles = StyleSheet.create({
   },
   formCardTitle: {
     fontSize: 15,
-    fontWeight: '800',
-    color: theme.colors.primary,
+    fontWeight: '700',
+    color: theme.colors.textPrimary,
+    letterSpacing: -0.3,
   },
   formCardSub: {
     fontSize: 11,
@@ -303,7 +309,7 @@ export const styles = StyleSheet.create({
   submitProposalBtn: {
     backgroundColor: theme.colors.primary,
     paddingVertical: 14,
-    borderRadius: theme.radius.sm,
+    borderRadius: 999,
     alignItems: 'center',
     marginTop: 4,
   },
@@ -325,18 +331,20 @@ export const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: 'rgba(23, 61, 50, 0.08)',
+    backgroundColor: 'rgba(15, 95, 59, 0.08)',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 10,
   },
   serviceIconText: {
-    fontSize: 18,
+    fontSize: 24,
+    color: theme.colors.primary,
   },
   otherServiceTitle: {
     fontSize: 17,
-    fontWeight: '800',
-    color: theme.colors.primary,
+    fontWeight: '700',
+    color: theme.colors.textPrimary,
+    letterSpacing: -0.3,
   },
   otherServiceDesc: {
     fontSize: 13,
@@ -355,7 +363,7 @@ export const styles = StyleSheet.create({
   serviceActionButton: {
     borderColor: theme.colors.primary,
     borderWidth: 1.5,
-    borderRadius: theme.radius.sm,
+    borderRadius: 999,
     paddingVertical: 11,
     alignItems: 'center',
   },

@@ -40,7 +40,7 @@ export const styles = StyleSheet.create({
     width: 8,
     height: '100%',
     alignItems: 'center',
-    backgroundColor: '#D4AF37',
+    backgroundColor: '#34B37A',
   },
   spireDot: {
     width: 3,

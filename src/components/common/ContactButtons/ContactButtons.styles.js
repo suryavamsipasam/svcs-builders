@@ -14,7 +14,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: '#25D366',
     paddingVertical: 13,
-    borderRadius: theme.radius.md,
+    borderRadius: 999,
     gap: 6,
     shadowColor: '#25D366',
     shadowOffset: { width: 0, height: 2 },
@@ -34,7 +34,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: theme.colors.primary,
     paddingVertical: 13,
-    borderRadius: theme.radius.md,
+    borderRadius: 999,
     gap: 6,
     elevation: 2,
   },
@@ -44,7 +44,8 @@ export const styles = StyleSheet.create({
     fontSize: 13,
   },
   icon: {
-    fontSize: 15,
+    fontSize: 17,
+    color: '#FFFFFF',
   },
 });
 

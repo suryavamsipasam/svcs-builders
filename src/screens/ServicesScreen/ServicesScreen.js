@@ -5,10 +5,16 @@ import {
   ScrollView,
   TextInput,
   TouchableOpacity,
-  Alert,
 } from 'react-native';
 import { openWhatsApp } from '../../services/contactService';
+import { submitLead } from '../../services/leadService';
+import { isValidIndianMobile, normalizeIndianMobile } from '../../utils/validation';
+import { useLanguage } from '../../i18n/LanguageContext';
 import styles from './ServicesScreen.styles';
+import { Icon } from '../../components/Icon/Icon';
+
+const errorStyle = { color: '#DC2626', fontSize: 12, marginTop: -4, marginBottom: 8, marginLeft: 4 };
+const inputErrorStyle = { borderColor: '#DC2626' };
 
 export const ServicesScreen = () => {
   const [ownerName, setOwnerName] = useState('');
@@ -18,19 +24,44 @@ export const ServicesScreen = () => {
   const [roadWidth, setRoadWidth] = useState('40 Ft Road');
   const [landFacing, setLandFacing] = useState('East Facing');
   const [estFlats, setEstFlats] = useState('20');
+  const [errors, setErrors] = useState({});
+  const { t } = useLanguage();
 
   const handleLandSubmit = () => {
-    if (!ownerName.trim() || !ownerPhone.trim() || !landLocation.trim()) {
-      Alert.alert(
-        'Missing Information',
-        'Please enter your name, contact phone number, and land location so our leadership team can contact you.'
-      );
-      return;
-    }
+    const nextErrors = {};
+    if (!ownerName.trim()) nextErrors.name = t('error.nameRequired');
+    if (!isValidIndianMobile(ownerPhone)) nextErrors.phone = t('error.phoneInvalid');
+    if (!landLocation.trim()) nextErrors.location = t('error.locationRequired');
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
 
-    const message = `*40/60 Landowner Partnership Inquiry*%0A------------------------------------%0A*Landowner Name:* ${ownerName}%0A*Phone Number:* ${ownerPhone}%0A*Land Location:* ${landLocation}%0A*Plot Area / Extent:* ${landExtent || 'Not specified'}%0A*Road Width:* ${roadWidth}%0A*Facing:* ${landFacing}%0A------------------------------------%0APlease evaluate feasibility for joint development.`;
+    const mobile = normalizeIndianMobile(ownerPhone);
+    const message = [
+      '*40/60 Landowner Partnership Inquiry*',
+      '------------------------------------',
+      `*Landowner Name:* ${ownerName.trim()}`,
+      `*Phone Number:* +91 ${mobile}`,
+      `*Land Location:* ${landLocation.trim()}`,
+      `*Plot Area / Extent:* ${landExtent.trim() || 'Not specified'}`,
+      `*Road Width:* ${roadWidth}`,
+      `*Facing:* ${landFacing}`,
+      '------------------------------------',
+      'Please evaluate feasibility for joint development.',
+    ].join('\n');
 
+    submitLead('land_partnership', {
+      name: ownerName.trim(),
+      phone: mobile,
+      landLocation: landLocation.trim(),
+      landExtent: landExtent.trim(),
+      roadWidth,
+      landFacing,
+    });
     openWhatsApp(message);
+  };
+
+  const clearError = (field) => {
+    if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
   };
 
   const parsedFlats = parseInt(estFlats, 10) || 0;
@@ -157,27 +188,40 @@ export const ServicesScreen = () => {
           </Text>
 
           <TextInput
-            style={styles.formInput}
+            style={[styles.formInput, errors.name && inputErrorStyle]}
             placeholder="Landowner / Representative Name *"
             placeholderTextColor="#8E9A93"
             value={ownerName}
-            onChangeText={setOwnerName}
+            onChangeText={(v) => {
+              setOwnerName(v);
+              clearError('name');
+            }}
           />
+          {errors.name ? <Text style={errorStyle}>{errors.name}</Text> : null}
           <TextInput
-            style={styles.formInput}
+            style={[styles.formInput, errors.phone && inputErrorStyle]}
             placeholder="Mobile Number (WhatsApp Preferred) *"
             placeholderTextColor="#8E9A93"
             keyboardType="phone-pad"
+            maxLength={16}
             value={ownerPhone}
-            onChangeText={setOwnerPhone}
+            onChangeText={(v) => {
+              setOwnerPhone(v);
+              clearError('phone');
+            }}
           />
+          {errors.phone ? <Text style={errorStyle}>{errors.phone}</Text> : null}
           <TextInput
-            style={styles.formInput}
+            style={[styles.formInput, errors.location && inputErrorStyle]}
             placeholder="Land Location / Landmark (e.g. Addanki, Nagulapadu Road) *"
             placeholderTextColor="#8E9A93"
             value={landLocation}
-            onChangeText={setLandLocation}
+            onChangeText={(v) => {
+              setLandLocation(v);
+              clearError('location');
+            }}
           />
+          {errors.location ? <Text style={errorStyle}>{errors.location}</Text> : null}
           <TextInput
             style={styles.formInput}
             placeholder="Plot Size (e.g. 500 Sq. Yards or 2 Acres)"
@@ -229,7 +273,7 @@ export const ServicesScreen = () => {
       {/* Service 2: Luxury Villa Construction */}
       <View style={styles.otherServiceCard}>
         <View style={styles.serviceIconPill}>
-          <Text style={styles.serviceIconText}>🏡</Text>
+          <Text style={styles.serviceIconText}><Icon name="villa" /></Text>
         </View>
         <Text style={styles.otherServiceTitle}>Luxury Villa Construction</Text>
         <Text style={styles.otherServiceDesc}>
@@ -256,7 +300,7 @@ export const ServicesScreen = () => {
       {/* Service 3: Commercial & Custom Projects */}
       <View style={styles.otherServiceCard}>
         <View style={styles.serviceIconPill}>
-          <Text style={styles.serviceIconText}>🏢</Text>
+          <Text style={styles.serviceIconText}><Icon name="apartment" /></Text>
         </View>
         <Text style={styles.otherServiceTitle}>Commercial Complexes & Joint Ventures</Text>
         <Text style={styles.otherServiceDesc}>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import {
   View,
   Text,
@@ -9,28 +9,65 @@ import {
   SafeAreaView,
   Share,
   Platform,
+  ActivityIndicator,
+  Linking,
 } from 'react-native';
 import { openWhatsApp, dialPhoneNumber, openProjectLocationMap } from '../../services/contactService';
-import { Tour360Viewer } from '../../components/Tour360Viewer/Tour360Viewer';
+import { trackEvent } from '../../services/analytics';
+import { buildShareUrl } from '../../navigation/routes';
+import { useLanguage } from '../../i18n/LanguageContext';
+import { UnitAvailability } from '../../components/UnitAvailability/UnitAvailability';
+import { EmiCalculator } from '../../components/EmiCalculator/EmiCalculator';
+import { SiteMapEmbed } from '../../components/SiteMapEmbed/SiteMapEmbed';
+import { theme } from '../../theme/theme';
 import styles from './ProjectDetailsModal.styles';
+import { Icon } from '../../components/Icon/Icon';
+
+// Three.js is heavy (~150 kB gzipped); load the 3D tour only when its tab is opened.
+const Tour360Viewer = lazy(() => import('../../components/Tour360Viewer/Tour360Viewer'));
 
 export const ProjectDetailsModal = ({
   project,
   visible,
   onClose,
   initialTab = 'overview',
+  onTabChange,
 }) => {
-  const [activeTab, setActiveTab] = useState(initialTab);
+  const { t } = useLanguage();
+  const [activeTab, setActiveTabState] = useState(initialTab);
   const [selectedPlanIdx, setSelectedPlanIdx] = useState(0);
   const [selectedPageIdx, setSelectedPageIdx] = useState(0);
   const [zoomImage, setZoomImage] = useState(null);
+  const [toast, setToast] = useState('');
 
+  // Reset everything when a different project is opened
   useEffect(() => {
-    setActiveTab(initialTab || 'overview');
     setSelectedPlanIdx(0);
     setSelectedPageIdx(0);
     setZoomImage(null);
-  }, [project?.id, initialTab, visible]);
+  }, [project?.id, visible]);
+
+  // Follow the tab from the URL (e.g. a shared link or browser back/forward)
+  useEffect(() => {
+    setActiveTabState(initialTab || 'overview');
+  }, [project?.id, initialTab]);
+
+  useEffect(() => {
+    if (project?.id && visible) {
+      trackEvent('project_tab_view', { project: project.id, tab: activeTab });
+    }
+  }, [project?.id, visible, activeTab]);
+
+  useEffect(() => {
+    if (!toast) return undefined;
+    const timer = setTimeout(() => setToast(''), 2200);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  const setActiveTab = (tab) => {
+    setActiveTabState(tab);
+    if (onTabChange) onTabChange(tab);
+  };
 
   useEffect(() => {
     if (Platform.OS !== 'web' || !visible) return undefined;
@@ -64,11 +101,31 @@ export const ProjectDetailsModal = ({
     brochurePages.find((p) => p.key === 'floor-plan') || brochurePages[0];
 
   const handleShare = async () => {
+    const url = buildShareUrl({ projectId: project.id, projectTab: activeTab });
+    const message = `Check out ${project.title} by Sri Venkateswara Constructions in ${project.location}.`;
+    trackEvent('share', { project: project.id, tab: activeTab });
+
+    if (Platform.OS === 'web') {
+      // Phones: native share sheet. Desktop browsers usually lack it -> copy link.
+      if (typeof navigator !== 'undefined' && navigator.share) {
+        try {
+          await navigator.share({ title: project.title, text: message, url });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return; // user closed the sheet
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        setToast(t('project.linkCopied'));
+      } catch (err) {
+        window.prompt('Copy this link:', url); // eslint-disable-line no-alert
+      }
+      return;
+    }
+
     try {
-      await Share.share({
-        title: project.title,
-        message: `Check out ${project.title} by Sri Venkateswara Constructions in ${project.location}. Price: ${project.priceFull}. Inquire here!`,
-      });
+      await Share.share({ title: project.title, message: `${message} ${url}`.trim() });
     } catch (err) {
       // ignore
     }
@@ -86,13 +143,13 @@ export const ProjectDetailsModal = ({
         {/* Sticky Header with Back & Share */}
         <View style={styles.modalHeader}>
           <TouchableOpacity style={styles.headerBtn} onPress={onClose} activeOpacity={0.7}>
-            <Text style={styles.headerBtnText}>← Back</Text>
+            <Text style={styles.headerBtnText}>{t('project.back')}</Text>
           </TouchableOpacity>
           <Text style={styles.modalHeaderTitle} numberOfLines={1}>
             {project.title}
           </Text>
           <TouchableOpacity style={styles.headerBtn} onPress={handleShare} activeOpacity={0.7}>
-            <Text style={styles.headerBtnText}>Share ↗</Text>
+            <Text style={styles.headerBtnText}>{t('project.share')}</Text>
           </TouchableOpacity>
         </View>
 
@@ -115,7 +172,7 @@ export const ProjectDetailsModal = ({
             />
             <View style={styles.heroStatusBadge}>
               <Text style={styles.heroStatusText}>
-                {project.status.toUpperCase()} • {project.category}
+                {project.status} · {project.category}
               </Text>
             </View>
             <View style={styles.heroReraBadge}>
@@ -135,7 +192,7 @@ export const ProjectDetailsModal = ({
               onPress={() => openProjectLocationMap(project)}
               activeOpacity={0.75}
             >
-              <Text style={styles.locationDetail}>📍 {project.location}</Text>
+              <Text style={styles.locationDetail}><Icon name="place" gap />{project.location}</Text>
               <View style={styles.mapBadge}>
                 <Text style={styles.mapBadgeText}>Open Maps ↗</Text>
               </View>
@@ -161,7 +218,7 @@ export const ProjectDetailsModal = ({
               activeOpacity={0.88}
             >
               <View style={{ flex: 1, marginRight: 8 }}>
-                <Text style={styles.tourLaunchTitle}>🎥 360° 3D & Guided Video Tour</Text>
+                <Text style={styles.tourLaunchTitle}><Icon name="videocam" gap />360° 3D & Guided Video Tour</Text>
                 <Text style={styles.tourLaunchSub}>
                   Explore 2 BHK (1164 Sft) & 3 BHK (1632 / 1641 Sft) in 360° with measurements
                 </Text>
@@ -211,14 +268,16 @@ export const ProjectDetailsModal = ({
           {/* Sub Navigation Tabs */}
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.subTabsContainer}>
             {[
-              { key: 'overview', label: 'Overview' },
-              { key: 'tour360', label: '360° Tour' },
-              { key: 'floorPlans', label: 'Floor Plans' },
-              { key: 'drawings', label: 'Drawings & Approvals' },
-              { key: 'amenities', label: 'Amenities' },
-              { key: 'progress', label: 'Site Progress' },
-              { key: 'location', label: 'Google Maps' },
-            ].map((tab) => {
+              { key: 'overview', label: t('project.tabOverview') },
+              project.unitInventory && { key: 'units', label: t('project.tabUnits') },
+              project.floorPlans?.length && { key: 'pricing', label: t('project.tabPricing') },
+              { key: 'tour360', label: t('project.tabTour') },
+              { key: 'floorPlans', label: t('project.tabFloorPlans') },
+              { key: 'drawings', label: t('project.tabDrawings') },
+              { key: 'amenities', label: t('project.tabAmenities') },
+              { key: 'progress', label: t('project.tabProgress') },
+              { key: 'location', label: t('project.tabLocation') },
+            ].filter(Boolean).map((tab) => {
               const isActive = activeTab === tab.key;
               return (
                 <TouchableOpacity
@@ -268,6 +327,20 @@ export const ProjectDetailsModal = ({
             </View>
           )}
 
+          {/* Flat Availability */}
+          {activeTab === 'units' && project.unitInventory && (
+            <View style={styles.tabContentCard}>
+              <UnitAvailability project={project} />
+            </View>
+          )}
+
+          {/* Price & EMI Calculator */}
+          {activeTab === 'pricing' && (
+            <View style={styles.tabContentCard}>
+              <EmiCalculator project={project} />
+            </View>
+          )}
+
           {/* Tab 1b: 360° 3D & Guided Video Tour */}
           {activeTab === 'tour360' && (
             <View style={styles.tabContentCard}>
@@ -275,7 +348,15 @@ export const ProjectDetailsModal = ({
               <Text style={styles.paragraphText}>
                 Spin the proportional 3D apartment model 360° with exact brochure measurements, or play the guided architectural tour.
               </Text>
-              <Tour360Viewer initialUnitId={currentPlan?.id || 'royal-1164-sft'} />
+              <Suspense
+                fallback={
+                  <View style={{ paddingVertical: 48, alignItems: 'center' }}>
+                    <ActivityIndicator size="large" color="#0F5F3B" />
+                  </View>
+                }
+              >
+                <Tour360Viewer initialUnitId={currentPlan?.id || 'royal-1164-sft'} />
+              </Suspense>
             </View>
           )}
 
@@ -431,7 +512,7 @@ export const ProjectDetailsModal = ({
                   project.drawings.map((doc, idx) => (
                     <View key={idx} style={styles.drawingItem}>
                       <View style={styles.docIconBox}>
-                        <Text style={styles.docIcon}>📄</Text>
+                        <Text style={styles.docIcon}><Icon name="document" /></Text>
                       </View>
                       <View style={{ flex: 1 }}>
                         <Text style={styles.docTitle}>{doc.title}</Text>
@@ -463,14 +544,27 @@ export const ProjectDetailsModal = ({
               <TouchableOpacity
                 style={styles.brochureBanner}
                 onPress={() => {
+                  if (project.brochurePdfUrl) {
+                    trackEvent('brochure_download', { project: project.id });
+                    if (Platform.OS === 'web') {
+                      window.open(project.brochurePdfUrl, '_blank', 'noopener');
+                    } else {
+                      Linking.openURL(project.brochurePdfUrl);
+                    }
+                    return;
+                  }
                   const msg = `Hello Sri Venkateswara Constructions, please send me the full brochure PDF for *${project.title}*.`;
                   openWhatsApp(msg);
                 }}
               >
-                <Text style={styles.brochureIcon}>📥</Text>
+                <Text style={styles.brochureIcon}><Icon name={project.brochurePdfUrl ? 'download' : 'whatsapp'} /></Text>
                 <View style={{ flex: 1, marginLeft: 10 }}>
-                  <Text style={styles.brochureTitle}>Download Official Brochure (PDF)</Text>
-                  <Text style={styles.brochureSub}>Includes floor plans, payment schedules & RERA certificate</Text>
+                  <Text style={styles.brochureTitle}>
+                    {project.brochurePdfUrl ? t('project.brochureDownload') : t('project.brochureRequest')}
+                  </Text>
+                  <Text style={styles.brochureSub}>
+                    {project.brochurePdfUrl ? t('project.brochureDownloadSub') : t('project.brochureRequestSub')}
+                  </Text>
                 </View>
                 <Text style={styles.brochureArrow}>→</Text>
               </TouchableOpacity>
@@ -489,7 +583,7 @@ export const ProjectDetailsModal = ({
                 {project.amenities &&
                   project.amenities.map((amenity, i) => (
                     <View key={i} style={styles.amenityCard}>
-                      <Text style={styles.amenityStar}>✦</Text>
+                      <Text style={styles.amenityStar}><Icon name="check" /></Text>
                       <Text style={styles.amenityName}>{amenity.name}</Text>
                       <Text style={styles.amenityDesc}>{amenity.desc}</Text>
                     </View>
@@ -501,10 +595,8 @@ export const ProjectDetailsModal = ({
           {/* Tab 5: Construction Progress */}
           {activeTab === 'progress' && (
             <View style={styles.tabContentCard}>
-              <Text style={styles.cardSectionHeading}>Live Construction Milestone Tracker</Text>
-              <Text style={styles.paragraphText}>
-                Track live work progress updated by our project engineers on-site.
-              </Text>
+              <Text style={styles.cardSectionHeading}>{t('project.progressHeading')}</Text>
+              <Text style={styles.paragraphText}>{t('project.progressSub')}</Text>
 
               <View style={styles.progressTimeline}>
                 {project.constructionProgress &&
@@ -517,8 +609,8 @@ export const ProjectDetailsModal = ({
                             item.percent === 100
                               ? { backgroundColor: '#1B8755' }
                               : item.percent > 0
-                              ? { backgroundColor: '#B69A5A' }
-                              : { backgroundColor: '#E3DAC9' },
+                              ? { backgroundColor: '#1B8755' }
+                              : { backgroundColor: '#E1EBE5' },
                           ]}
                         />
                         {idx !== project.constructionProgress.length - 1 && (
@@ -548,7 +640,7 @@ export const ProjectDetailsModal = ({
                               {
                                 width: `${item.percent}%`,
                                 backgroundColor:
-                                  item.percent === 100 ? '#1B8755' : '#B69A5A',
+                                  item.percent === 100 ? '#1B8755' : '#1B8755',
                               },
                             ]}
                           />
@@ -557,22 +649,66 @@ export const ProjectDetailsModal = ({
                     </View>
                   ))}
               </View>
+
+              {/* Dated site photo updates */}
+              <Text style={[styles.cardSectionHeading, { marginTop: 18 }]}>{t('project.sitePhotos')}</Text>
+              {project.progressPhotos && project.progressPhotos.length > 0 ? (
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -4 }}>
+                  {project.progressPhotos.map((photo, idx) => (
+                    <TouchableOpacity
+                      key={photo.image || idx}
+                      style={{ width: '50%', padding: 4 }}
+                      activeOpacity={0.9}
+                      onPress={() =>
+                        setZoomImage({ uri: photo.image, title: `${photo.date || ''} ${photo.caption || ''}`.trim() })
+                      }
+                    >
+                      <Image
+                        source={{ uri: photo.image }}
+                        style={{ width: '100%', aspectRatio: 4 / 3, borderRadius: 8, backgroundColor: '#EAF3EE' }}
+                        resizeMode="cover"
+                      />
+                      <Text style={{ fontSize: 11, fontWeight: '700', color: '#0F5F3B', marginTop: 4 }}>
+                        {photo.date}
+                      </Text>
+                      {photo.caption ? (
+                        <Text style={{ fontSize: 11, color: '#3F5148' }} numberOfLines={2}>
+                          {photo.caption}
+                        </Text>
+                      ) : null}
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              ) : (
+                <View>
+                  <Text style={styles.paragraphText}>{t('project.sitePhotosEmpty')}</Text>
+                  <TouchableOpacity
+                    onPress={() =>
+                      openWhatsApp(`Hello SVCS, please share the latest construction site photos of *${project.title}*.`)
+                    }
+                  >
+                    <Text style={{ color: '#128C7E', fontWeight: '800', fontSize: 13, marginTop: 6 }}>
+                      {t('project.requestPhotos')}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              )}
             </View>
           )}
 
           {/* Tab 6: Google Maps Location & Connectivity */}
           {activeTab === 'location' && (
             <View style={styles.tabContentCard}>
-              <Text style={styles.cardSectionHeading}>Project Site & Google Maps Location</Text>
-              <Text style={styles.paragraphText}>
-                Strategically situated with direct highway access, rapid transit corridors, and civic infrastructure.
-              </Text>
+              <Text style={styles.cardSectionHeading}>{t('project.locationHeading')}</Text>
+              {project.mapLocation?.landmark ? (
+                <Text style={styles.paragraphText}>{project.mapLocation.landmark}</Text>
+              ) : null}
 
               {/* Dedicated Interactive Map Card */}
               <View style={styles.mapCard}>
                 <View style={styles.mapCardHeader}>
                   <View style={styles.mapIconCircle}>
-                    <Text style={styles.mapIcon}>📍</Text>
+                    <Text style={styles.mapIcon}><Icon name="place" /></Text>
                   </View>
                   <View style={styles.mapInfoCol}>
                     <Text style={styles.mapSiteTitle}>{project.title} Site Location</Text>
@@ -581,7 +717,7 @@ export const ProjectDetailsModal = ({
                     </Text>
                     {project.mapLocation?.landmark ? (
                       <Text style={styles.mapLandmarkText}>
-                        Landmark: {project.mapLocation.landmark}
+                        {t('project.landmark')}: {project.mapLocation.landmark}
                       </Text>
                     ) : null}
                   </View>
@@ -592,17 +728,17 @@ export const ProjectDetailsModal = ({
                   onPress={() => openProjectLocationMap(project)}
                   activeOpacity={0.88}
                 >
-                  <Text style={styles.googleMapsBtnIcon}>🗺️</Text>
-                  <Text style={styles.googleMapsBtnText}>
-                    Get Driving Directions on Google Maps ↗
-                  </Text>
+                  <Text style={styles.googleMapsBtnIcon}><Icon name="map" /></Text>
+                  <Text style={styles.googleMapsBtnText}>{t('project.directions')}</Text>
                 </TouchableOpacity>
+
+                <SiteMapEmbed project={project} />
               </View>
 
               {/* Nearby Transit & Distance Guide */}
               {project.mapLocation?.nearbyLandmarks && (
                 <View style={styles.nearbySection}>
-                  <Text style={styles.nearbySectionHeading}>Distance from Key Landmarks</Text>
+                  <Text style={styles.nearbySectionHeading}>{t('project.nearby')}</Text>
                   <View style={styles.nearbyList}>
                     {project.mapLocation.nearbyLandmarks.map((landmark, idx) => (
                       <View key={idx} style={styles.nearbyItem}>
@@ -630,8 +766,8 @@ export const ProjectDetailsModal = ({
             }}
             activeOpacity={0.88}
           >
-            <Text style={styles.actionIcon}>💬</Text>
-            <Text style={styles.actionWhatsappText}>WhatsApp</Text>
+            <Text style={[styles.actionIcon, { color: '#FFFFFF' }]}><Icon name="whatsapp" /></Text>
+            <Text style={styles.actionWhatsappText}>{t('project.whatsapp')}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -639,8 +775,8 @@ export const ProjectDetailsModal = ({
             onPress={dialPhoneNumber}
             activeOpacity={0.88}
           >
-            <Text style={styles.actionIcon}>📞</Text>
-            <Text style={styles.actionCallText}>Call</Text>
+            <Text style={[styles.actionIcon, { color: theme.colors.primary }]}><Icon name="phone" /></Text>
+            <Text style={styles.actionCallText}>{t('project.call')}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -648,9 +784,28 @@ export const ProjectDetailsModal = ({
             onPress={handleBookVisit}
             activeOpacity={0.88}
           >
-            <Text style={styles.actionVisitText}>Book Site Visit</Text>
+            <Text style={styles.actionVisitText}>{t('project.bookVisit')}</Text>
           </TouchableOpacity>
         </View>
+
+        {/* "Link copied" toast */}
+        {toast ? (
+          <View
+            pointerEvents="none"
+            style={{
+              position: 'absolute',
+              top: 64,
+              alignSelf: 'center',
+              backgroundColor: 'rgba(10, 61, 39, 0.92)',
+              paddingHorizontal: 16,
+              paddingVertical: 9,
+              borderRadius: 999,
+              zIndex: 50,
+            }}
+          >
+            <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 13 }}>✓ {toast}</Text>
+          </View>
+        ) : null}
 
         {/* Full-Screen Brochure Sheet Lightbox */}
         {zoomImage ? (() => {
